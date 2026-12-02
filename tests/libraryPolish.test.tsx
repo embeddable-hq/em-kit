@@ -17,7 +17,7 @@ import {
 } from '../src';
 import { defaultStyles } from '../src/theme';
 import { useTheme } from '../src/runtime/react';
-import { i18n, i18nSetup } from '../src/generated/theme/i18n/i18n';
+import { i18nSetup } from '../src/generated/theme/i18n/i18n';
 import { getDatalabelPercentage } from '../src/generated/components/charts/charts.utils';
 import { getPieChartProOptions } from '../src/generated/components/charts/pies/pies.utils';
 import { getLineChartProData } from '../src/generated/components/charts/lines/LineChartDefaultPro/LineChartDefaultPro.utils';
@@ -276,7 +276,6 @@ describe('i18next support notice', () => {
     try {
       // A language change initialises i18next again, which is when it prints.
       i18nSetup({ ...theme, i18n: { ...theme.i18n, language: 'fr' } });
-      expect(i18n.options.showSupportNotice).toBe(false);
       expect(info.mock.calls.flat().join(' ')).not.toMatch(/locize/i);
     } finally {
       info.mockRestore();

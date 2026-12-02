@@ -5,8 +5,9 @@ import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { BarChartStacked, ChartsProvider, dimension, measure, results } from '../src';
+import { BarChartStacked, ChartsProvider, defaultComparisonPeriodOptions, defaultDateRangeOptions, defaultTheme, dimension, measure, results } from '../src';
 import type { Dimension } from '../src';
+import { comparisonPeriodNames, dateRangePresetNames, semanticTokens, tokenCount } from '../site/content/reference';
 import { getBarStackedChartProData, getLineChartProData, getThemeFormatter, useChartsTheme, useFillGaps } from '../src/build';
 import { installCommand, packageManagers } from '../site/components/InstallCommand';
 import { BRAND } from '../site/config';
@@ -527,5 +528,15 @@ describe('troubleshooting: fonts', () => {
     expect(sample.code).toContain("google: []");
     expect(sample.code).toContain('/fonts/inter-variable.woff2');
     clear();
+  });
+});
+
+describe('lists quoted from the library', () => {
+  it('match the library', () => {
+    const styles = defaultTheme.styles as Record<string, string>;
+    expect(dateRangePresetNames).toEqual(defaultDateRangeOptions.map((option) => option.value));
+    expect(comparisonPeriodNames).toEqual(defaultComparisonPeriodOptions.map((option) => option.value));
+    expect(tokenCount).toBe(Object.keys(styles).length);
+    expect(Object.fromEntries(semanticTokens)).toEqual(Object.fromEntries(Object.entries(styles).filter(([name]) => name.startsWith('--em-sem-'))));
   });
 });

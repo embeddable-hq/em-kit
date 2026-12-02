@@ -112,7 +112,7 @@ remarkable-ui:
 remarkable-pro:
 - **Card menu button** named `charts.menuLabel` ("Chart menu: {{title}}"); keys live in EmKit's `src/i18n/additions.ts` and `fr.ts`. Upstream: add the keys to en/de.
 - **Canvas names**: ChartCard names every canvas in the card after title and description, with a MutationObserver (a donut mounts its canvas after the card). Upstream fix is cleaner: pass `aria-label` through the remarkable-ui chart components to `<Chart>` (react-chartjs-2 spreads it onto the canvas).
-- **i18next**: `showSupportNotice: false`. Separately, the package calls `init` on i18next's default instance, which a host app using i18next shares; `i18n.createInstance()` would isolate it.
+- **i18next**: the package calls `init` on i18next's default instance, which a host app using i18next shares; `i18n.createInstance()` would isolate it.
 - **Comparison series label**: `charts.previousPeriodSeries` ("{{label}} (previous period)") instead of `common.compared` + label ("Compared Customers", "Verglichen Kunden").
 - **Heat map default colour** from the theme object (following `var()`), with `getStyle` as the last fallback. Server and browser cells now match (checked: 12/12 identical in Chrome vs plain-Node HTML).
 - **Percentages** (`getDatalabelPercentage`): `Intl.NumberFormat` percent in `theme.formatter.locale` ("31,8 %"), decimalPlaces kept exactly ("10.0%"); pies, bars and bar-line pass the locale.

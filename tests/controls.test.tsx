@@ -234,4 +234,13 @@ describe('useComparisonRange', () => {
     expect(shown.container.textContent).not.toBe('none');
     shown.unmount();
   });
+
+  it('reports an unknown preset and gives no range, where it used to throw', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const shown = mount(<Show range={dateRangePreset('Last 90 days')} period="Previous period" />);
+    expect(shown.container.textContent).toBe('none');
+    expect(error.mock.calls.flat().join(' ')).toMatch(/unknown date range preset "Last 90 days".*Last 30 days/);
+    shown.unmount();
+    error.mockRestore();
+  });
 });

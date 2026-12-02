@@ -33,6 +33,7 @@ import signupsByWeekSource from '../examples/SignupsByWeek.tsx?raw';
 import signupsFiltersSource from '../examples/SignupsFilters.tsx?raw';
 import spanishChartsSource from '../examples/SpanishCharts.tsx?raw';
 import themeTypesSource from '../../src/generated/theme/theme.types.ts?raw';
+import { comparisonPeriodNames, dateRangePresetNames, semanticTokens, tokenCount } from './reference';
 import targetLineChartSource from '../examples/TargetLineChart.tsx?raw';
 import translatedChartSource from '../examples/TranslatedChart.tsx?raw';
 
@@ -406,7 +407,7 @@ export const guides: Guide[] = [
       },
       { h2: 'What it adds to your bundle' },
       {
-        md: 'About 256 KB of JavaScript, minified and gzipped, with React left out: Chart.js and its plugins are about 86 KB of that. Importing every component costs about 4 KB more than importing one. Spreadsheet and image export (about 167 KB) load only when a reader chooses them from a chart’s menu.',
+        md: 'About 440 KB of JavaScript, minified and gzipped, with React left out: Chart.js and its plugins are about 82 KB of that, and the date picker’s calendar locales about 178 KB, loaded whether or not you use a date picker. Importing every component costs about 6 KB more than importing one. Spreadsheet and image export (about 167 KB) load only when a reader chooses them from a chart’s menu.',
       },
       { h2: 'When it pays off', id: 'when-it-pays-off' },
       {
@@ -424,7 +425,7 @@ export const guides: Guide[] = [
       { h2: 'When to use something else' },
       {
         md: [
-          `- **One or two simple charts.** A chart library is lighter: ${BRAND.name} adds about 256 KB however few components you use.`,
+          `- **One or two simple charts.** A chart library is lighter: ${BRAND.name} adds about 440 KB however few components you use.`,
           '- **A visualisation no dashboard chart covers**, such as a custom D3 graphic or a map. Use a lower-level library; the [build toolkit](/docs/build-your-own-chart) can still give it the same card, formatting and colours.',
           '- **Control of every pixel.** The components take options, tokens and Chart.js settings, not replacement parts.',
           '- **An app that is not React.** The components need React 19.',
@@ -770,6 +771,9 @@ export const guides: Guide[] = [
       {
         md: 'A preset such as `dateRangePreset(\'Last 6 months\')` starts with no dates. The picker works them out in the provider’s time zone and reports them once it mounts, so query once `from` and `to` are set.',
       },
+      {
+        md: `The preset names are ${listOf(dateRangePresetNames)}. The comparison names are ${listOf(comparisonPeriodNames)}. Names are matched exactly, and a theme that replaces either list replaces the names with it.`,
+      },
       { h2: 'Options from your rows', id: 'options' },
       {
         md: 'A select’s `results` holds one row per option. When you already hold the rows, `optionsOf(rows, field)` picks out each value once, in the order first seen. For many values, query the distinct values instead and pass `setSearchValue` to search on your server.',
@@ -820,6 +824,16 @@ export const guides: Guide[] = [
       { code: sample(brandThemeSource), file: 'BrandCharts.tsx' },
       {
         md: '> The tokens are set on the page root, so one theme is active per page. To see every chart restyle together, use the theme switcher (Default, Cool, Mono or Uluru) above the preview on any [component page](/docs/components).',
+      },
+      { h2: 'The tokens', id: 'tokens' },
+      {
+        md: `There are ${tokenCount} tokens, each a key of \`theme.styles\`, so your editor completes them, and \`defaultTheme.styles\` holds every default. The semantic tokens below restyle every component. The rest are component tokens, named for the component and the property they set, such as \`--em-card-border-radius\`.`,
+      },
+      {
+        md: ['| Semantic token | Default |', '|---|---|', ...semanticTokens.map(([name, value]) => `| \`${name}\` | \`${value}\` |`)].join('\n'),
+      },
+      {
+        md: 'There is no single brand colour token. The chart colours set the series, and a selected control, such as a chosen date range or the picked option in a list, takes `--em-sem-background--inverted` for its background and `--em-sem-text--inverted` for its text.',
       },
       { h2: 'Dark mode', id: 'dark' },
       { md: 'A dark theme is a handful of semantic overrides.' },

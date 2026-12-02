@@ -30,5 +30,12 @@ export const optionsOf = (rows: Row[] | undefined, field: Dimension, search = ''
  */
 export const useComparisonRange = (range: TimeRange | undefined, period: string | undefined): TimeRange | undefined => {
   const theme = useTheme() as Theme;
+  const preset = range?.relativeTimeString;
+  const presets = theme.defaults.dateRangesOptions.map((option) => option.value);
+  // The helper below throws on a preset it cannot find, which blanks the page.
+  if (preset && !presets.includes(preset)) {
+    console.error(`em-kit: unknown date range preset "${preset}". The presets are: ${presets.join(', ')}.`);
+    return undefined;
+  }
   return range ? getComparisonPeriodDateRange(range, period, theme) : undefined;
 };
