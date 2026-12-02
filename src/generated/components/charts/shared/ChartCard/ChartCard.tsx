@@ -8,7 +8,7 @@ import {
   CardHeader,
   Dialog,
   Skeleton,
-} from '../../../../../generated-ui/index';
+} from '@embeddable.com/remarkable-ui';
 import styles from './ChartCard.module.css';
 import { DataResponse, Dimension, Measure } from '../../../../../runtime/core';
 import { useTheme } from '../../../../../runtime/react';

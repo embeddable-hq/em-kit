@@ -10,7 +10,7 @@ import {
   SelectFieldTrigger,
   isSameDateRange,
   shallowEqual,
-} from '../../../../../generated-ui/index';
+} from '@embeddable.com/remarkable-ui';
 import { Theme } from '../../../../theme/theme.types';
 import { useLoadDayjsLocale } from '../../../../utils/date.utils';
 import { getDateRangeSelectFieldProOptions } from './DateRangePickerPresetsPro.utils';

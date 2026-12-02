@@ -7,6 +7,8 @@
 // overlay; merge it onto the matching remarkable-ui `get…ChartOptions` base,
 // never use it alone (see the "Build your own chart" docs).
 
+import type { ComponentProps } from 'react';
+import { KpiChart } from '@embeddable.com/remarkable-ui';
 import { useTheme } from '../runtime/react';
 import type { Theme } from '../generated/theme/theme.types';
 
@@ -33,12 +35,11 @@ export { getComparisonPeriodDateRange } from '../generated/components/utils/time
 export { groupTailAsOther } from '../generated/components/charts/charts.utils';
 
 // Colour and theme tokens
-export { getChartColors } from '../generated-ui/components/charts/charts.constants';
 export {
   getDimensionMeasureColor,
   type GetDimensionMeasureColorProps,
 } from '../generated/theme/styles/styles.utils';
-export { getStyle, getStyleNumber } from '../generated-ui/styles/styles.utils';
+export { getChartColors, getStyle, getStyleNumber } from '@embeddable.com/remarkable-ui';
 
 // Card chrome: header, loading, empty and error states, download menu
 export {
@@ -49,16 +50,22 @@ export {
 export { EditorCard, type EditorCardProps } from '../generated/components/editors/shared/EditorCard/EditorCard';
 
 // Chart.js primitives and their themed option bases (remarkable-ui)
-export { BarChart, type BarChartProps } from '../generated-ui/components/charts/bars/BarChart';
-export { LineChart, type LineChartProps } from '../generated-ui/components/charts/lines/LineChart';
-export { PieChart, type PieChartProps } from '../generated-ui/components/charts/pies/PieChart/PieChart';
-export { DonutChart } from '../generated-ui/components/charts/pies/DonutChart/DonutChart';
-export { KpiChart } from '../generated-ui/components/charts/kpis/KpiChart';
-export type { KpiChartProps } from '../generated-ui/components/charts/kpis/KpiChart.types';
-export { getBarChartOptions } from '../generated-ui/components/charts/bars/bars.utils';
-export { getLineChartOptions } from '../generated-ui/components/charts/lines/lines.utils';
-export { getPieChartOptions, getDonutChartOptions } from '../generated-ui/components/charts/pies/pies.utils';
-export { getChartjsAxisOptions } from '../generated-ui/components/charts/chartjs.cartesian.constants';
+export {
+  BarChart,
+  type BarChartProps,
+  LineChart,
+  type LineChartProps,
+  PieChart,
+  type PieChartProps,
+  DonutChart,
+  KpiChart,
+  getBarChartOptions,
+  getLineChartOptions,
+  getPieChartOptions,
+  getDonutChartOptions,
+  getChartjsAxisOptions,
+} from '@embeddable.com/remarkable-ui';
+export type KpiChartProps = ComponentProps<typeof KpiChart>;
 
 // Data and option builders from dimensions/measures (remarkable-pro)
 export {

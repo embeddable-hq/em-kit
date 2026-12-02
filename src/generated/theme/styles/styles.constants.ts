@@ -1,4 +1,4 @@
-import { styles } from '../../../generated-ui/styles/index';
+import { styles } from '@embeddable.com/remarkable-ui/styles';
 
 const stylesRemarkablePro = {
   // Filter Builder

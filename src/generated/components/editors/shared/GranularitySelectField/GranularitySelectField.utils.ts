@@ -1,4 +1,4 @@
-import { SelectListOptionProps } from '../../../../../generated-ui/index';
+import { SelectListOptionProps } from '@embeddable.com/remarkable-ui';
 import { Granularity, TimeRange } from '../../../../../runtime/core';
 import {
   defaultGranularitySelectFieldOptions,

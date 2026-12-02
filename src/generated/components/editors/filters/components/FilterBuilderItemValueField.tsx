@@ -1,5 +1,5 @@
 import { DataResponse, DimensionOrMeasure, NativeDataType } from '../../../../../runtime/core';
-import { MultiSelectField, SingleSelectField } from '../../../../../generated-ui/index';
+import { MultiSelectField, SingleSelectField } from '@embeddable.com/remarkable-ui';
 import { Theme } from '../../../../theme/theme.types';
 import { getThemeFormatter } from '../../../../theme/formatter/formatter.utils';
 import { i18n } from '../../../../theme/i18n/i18n';

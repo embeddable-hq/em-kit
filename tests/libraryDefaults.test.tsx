@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
@@ -64,13 +62,6 @@ describe('chart defaults', () => {
     const hover = defaultStyles['--em-charttabs-item-background--hover'];
     expect(hover).toMatch(/^var\(--em-sem-background/);
     expect(hover).not.toMatch(/#|rgb/);
-  });
-});
-
-describe('table cell copy buttons', () => {
-  it('show whenever keyboard focus is in their cell, not only on hover', () => {
-    const css = fs.readFileSync(path.resolve(__dirname, '../src/generated-ui/components/charts/tables/Table/components/TableBody/TableBody.module.css'), 'utf-8');
-    expect(css).toMatch(/\.tableBody td:hover \.copyButton,\s*\.tableBody td:focus-within \.copyButton \{\s*opacity: 1;/);
   });
 });
 

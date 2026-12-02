@@ -1,6 +1,6 @@
 import { DimensionOrMeasure } from '../../../../runtime/core';
 import { useTheme } from '../../../../runtime/react';
-import { MultiSelectField } from '../../../../generated-ui/index';
+import { MultiSelectField } from '@embeddable.com/remarkable-ui';
 import { useState, useEffect } from 'react';
 import { Theme } from '../../../theme/theme.types';
 import { i18nSetup, i18n } from '../../../theme/i18n/i18n';

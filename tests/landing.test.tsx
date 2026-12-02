@@ -68,7 +68,7 @@ const site = { themeId: 'default', languageId: 'en', datasetId: 'saas' } as cons
 
 describe('landing page: the pitch', () => {
   it('has one H1 that says what it is and who it is for', () => {
-    const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => strip(m[1]!).trim());
+    const h1 = [...html.matchAll(/(?<!cardHeaderTitle_\w+">)<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => strip(m[1]!).trim());
     expect(h1).toHaveLength(1);
     expect(h1[0]).toMatch(/React chart components/);
     expect(h1[0]).toMatch(/data layer/);

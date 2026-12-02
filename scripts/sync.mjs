@@ -1,14 +1,11 @@
 #!/usr/bin/env node
-// Pulls remarkable-pro and remarkable-ui source at a git ref, strips the
-// Embeddable layer, and rewrites Embeddable imports onto this package's own
-// runtime and the mirrored remarkable-ui tree. After a sync, no
-// @embeddable.com import may remain anywhere.
+// Pulls remarkable-pro source at a git ref, strips the Embeddable layer, and
+// rewrites Embeddable imports onto this package's own runtime. After a sync,
+// the only @embeddable.com import left is the published remarkable-ui package.
 //
 //   REMARKABLE_PRO_DIR  path to a remarkable-pro checkout (default ../remarkable-pro)
 //   REMARKABLE_PRO_REF  git ref to sync from (default origin/main, fetched first;
 //                       uncommitted work is never synced)
-//   REMARKABLE_UI_DIR   path to a remarkable-ui checkout (default ../remarkable-ui)
-//   REMARKABLE_UI_REF   git ref to sync from (default origin/main, fetched first)
 //   SYNC_NO_FETCH=1     use the refs as they are locally, without fetching
 
 import { execSync } from 'node:child_process';
@@ -27,7 +24,6 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME_DIR = path.join(ROOT, 'src/runtime');
-const UI_OUT = path.join(ROOT, 'src/generated-ui');
 
 const EXCLUDE_PRO = [
   // Embeddable component registration and builder metadata
@@ -45,182 +41,11 @@ const EXCLUDE_PRO = [
   /^vitest\.d\.ts$/,
 ];
 
-const EXCLUDE_UI = [
-  /\.test\.tsx?$/,
-  /\.stories\.tsx?$/,
-  /(^|\/)test-utils\//,
-  /^storybook\.constants\.tsx$/,
-  /^vitest\.d\.ts$/,
-];
-
 // *.type.emb.ts files carry runtime option constants that chart code imports;
 // keep them, minus the ".emb" suffix.
 const KEEP_OVERRIDE_PRO = [/\.type\.emb\.ts$/];
 
 const SOURCES = [
-  {
-    name: 'remarkable-ui',
-    dir: path.resolve(ROOT, process.env.REMARKABLE_UI_DIR ?? '../remarkable-ui'),
-    ref: process.env.REMARKABLE_UI_REF ?? 'origin/main',
-    out: UI_OUT,
-    exclude: EXCLUDE_UI,
-    keep: [],
-    importRewrites: {},
-    contentRewrites: [
-      // Heading levels. Upstream renders every card title as <h1> and the KPI
-      // number and state titles as <h2>, which suits one chart in an iframe but
-      // gives a page of charts many H1s, and H2s under H3 card titles. Card
-      // titles become <h3>; the KPI number and the empty/error title become a
-      // <div> with a class, which their CSS selects instead of h2, so they look
-      // the same and a host page's h2 rule no longer reaches them.
-      // The calendar's month and day names. Upstream imports every locale
-      // react-day-picker has, about 160 KB gzipped, into any bundle that
-      // contains a date picker. Here the set loads when a picker in another
-      // language mounts; English is built into react-day-picker.
-      {
-        file: 'components/editors/dates/DateRangePicker/DateRangePicker.tsx',
-        from: "import React, { useState } from 'react';\nimport { DateRange, DayPicker } from 'react-day-picker';",
-        to: "import React, { useEffect, useState } from 'react';\nimport type { DateRange, Locale } from 'react-day-picker';\n\n// The calendar is behind a click, so its code loads when a picker first opens.\nconst DayPicker = React.lazy(() => import('react-day-picker').then((module) => ({ default: module.DayPicker })));",
-        why: 'the calendar and its locales load on demand, not with every bundle that contains a date picker',
-      },
-      {
-        file: 'components/editors/dates/DateRangePicker/DateRangePicker.tsx',
-        from: "import * as rdpLocales from 'react-day-picker/locale';\n",
-        to: "\nconst isEnglish = (locale: string) => locale === 'en' || locale === 'enUS' || locale === 'en-US';\n",
-        why: 'no static import of every calendar locale',
-      },
-      {
-        file: 'components/editors/dates/DateRangePicker/DateRangePicker.tsx',
-        from: '  const currentYear = new Date().getFullYear();\n',
-        to: "  const currentYear = new Date().getFullYear();\n  const [loaded, setLoaded] = useState<{ name: string; locale: Locale | undefined }>();\n\n  useEffect(() => {\n    if (isEnglish(locale)) return;\n    let current = true;\n    import('react-day-picker/locale').then((all) => {\n      if (current) setLoaded({ name: locale, locale: (all as unknown as Record<string, Locale>)[locale] });\n    });\n    return () => {\n      current = false;\n    };\n  }, [locale]);\n",
-        why: 'loads the calendar locales when a picker in another language mounts',
-      },
-      {
-        file: 'components/editors/dates/DateRangePicker/DateRangePicker.tsx',
-        from: '      // eslint-disable-next-line @typescript-eslint/no-explicit-any\n      locale={(rdpLocales as Record<string, any>)[locale]}\n',
-        to: '      locale={loaded?.name === locale ? loaded.locale : undefined}\n',
-        why: 'the loaded locale, and English until then',
-      },
-      {
-        file: 'components/editors/dates/DateRangePicker/DateRangePicker.tsx',
-        from: '  return (\n    <DayPicker\n',
-        to: '  return (\n    <React.Suspense fallback={<div className="rdp-root" style={{ minHeight: 300, minWidth: 280 * numberOfMonths }} />}>\n    <DayPicker\n',
-        why: 'holds the calendar’s place while its code loads (see above)',
-      },
-      {
-        file: 'components/editors/dates/DateRangePicker/DateRangePicker.tsx',
-        from: '      animate\n    />\n  );',
-        to: '      animate\n    />\n    </React.Suspense>\n  );',
-        why: 'closes the Suspense boundary (see above)',
-      },
-      {
-        file: 'components/shared/Card/Card.tsx',
-        from: '{title && <h1>{title}</h1>}',
-        to: '{title && <h3>{title}</h3>}',
-        why: 'a card title is not the page title; propose a headingLevel option upstream',
-      },
-      {
-        file: 'components/charts/tables/Table/components/TableBody/TableBody.module.css',
-        from: '.tableBody td:hover .copyButton {',
-        to: '.tableBody td:hover .copyButton,\n.tableBody td:focus-within .copyButton {',
-        why: 'the copy button takes keyboard focus while invisible; show it whenever focus is in its cell',
-      },
-      {
-        file: 'components/shared/Card/Card.module.css',
-        from: '.card .cardHeader .cardHeaderTitle h1 {',
-        to: '.card .cardHeader .cardHeaderTitle h3 {',
-        why: 'matches the card title tag change above',
-      },
-      {
-        file: 'components/shared/Card/CardFeedback/CardFeedback.tsx',
-        from: '<h2>{title}</h2>',
-        to: '<div className={styles.title}>{title}</div>',
-        why: 'an empty or error message is not a section heading',
-      },
-      {
-        file: 'components/shared/Card/CardFeedback/CardFeedback.module.css',
-        from: '.feedback h2 {',
-        to: '.feedback .title {',
-        why: 'matches the state title tag change above',
-      },
-      {
-        file: 'components/shared/Card/CardFeedback/CardFeedback.module.css',
-        from: '.feedback.error h2,',
-        to: '.feedback.error .title,',
-        why: 'matches the state title tag change above',
-      },
-      {
-        file: 'components/charts/kpis/KpiChart.tsx',
-        from: '<h2 title={displayValue?.toString()} style={{ fontSize: valueFontSize }}>\n            {displayValue}\n          </h2>',
-        to: '<div className={styles.kpiChartValue} title={displayValue?.toString()} style={{ fontSize: valueFontSize }}>\n            {displayValue}\n          </div>',
-        why: 'a KPI number is not a section heading',
-      },
-      {
-        file: 'components/charts/kpis/KpiChart.module.css',
-        from: '.kpiChartValueContainer h2 {',
-        to: '.kpiChartValueContainer .kpiChartValue {',
-        why: 'matches the KPI number tag change above',
-      },
-      // Heat map cell text is white only where white reaches 4.5:1 (WCAG AA) on
-      // the cell; upstream's brightness cut-off put white 12px numbers on
-      // mid-tone cells at 3.7:1. Otherwise '#212129', or black on the few
-      // mid-tones where '#212129' falls short too (black or white always
-      // reaches 4.58:1).
-      {
-        file: 'components/charts/tables/HeatMap/HeatMap.tsx',
-        from: '                      role={onCellClick ? \'button\' : undefined}\n                      tabIndex={onCellClick ? 0 : undefined}\n',
-        to: '                      role={onCellClick ? \'button\' : undefined}\n                      tabIndex={onCellClick ? 0 : undefined}\n                      aria-label={\n                        onCellClick\n                          ? `${rowDimension.format ? rowDimension.format(rv) : rv}, ${columnDimension.format ? columnDimension.format(cv) : cv}: ${getCellDisplayValue(value, true, measure) ?? \'\'}`\n                          : undefined\n                      }\n',
-        why: 'a clickable cell is a button; with values hidden it had no name. Row, column and value name it',
-      },
-      {
-        file: 'components/charts/tables/HeatMap/HeatMap.utils.ts',
-        from: "/** YIQ perceived brightness, used to pick white/black text. */\nconst getBrightness = (color: string) => {\n  const { r, g, b } = hexToRgb(color);\n  return (r * 299 + g * 587 + b * 114) / 1000;\n};\n\n/** Returns '#FFFFFF' for dark backgrounds, '#212129' for light ones. */\nexport const getCellColor = (backgroundColor: string) => {\n  return getBrightness(backgroundColor) < 150 ? '#FFFFFF' : '#212129';\n};\n",
-        to: "/** WCAG relative luminance, 0 (black) to 1 (white). */\nconst getLuminance = (color: string) => {\n  const { r, g, b } = hexToRgb(color);\n  const linear = (channel: number) => {\n    const c = channel / 255;\n    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;\n  };\n  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);\n};\n\n/** WCAG contrast ratio of two colours, 1 to 21. */\nconst getContrast = (a: string, b: string) => {\n  const la = getLuminance(a);\n  const lb = getLuminance(b);\n  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);\n};\n\n/** White where it reaches 4.5:1 on the cell, else '#212129', else black. */\nexport const getCellColor = (backgroundColor: string) => {\n  if (getContrast(backgroundColor, '#FFFFFF') >= 4.5) return '#FFFFFF';\n  return getContrast(backgroundColor, '#212129') >= 4.5 ? '#212129' : '#000000';\n};\n",
-        why: 'heat map text must reach 4.5:1 on its cell; remove once remarkable-ui picks the text colour by contrast',
-      },
-      // Horizontal bar charts cut long category labels to the width Chart.js
-      // gives the y axis (at most half the chart), with an ellipsis, instead of
-      // drawing them past the canvas edge ("echerche organique" in a narrow
-      // card). maxCharacters still applies first; tooltips show the full label.
-      {
-        file: 'components/charts/bars/bars.utils.ts',
-        from: "import { ChartData, ChartOptions } from 'chart.js';\n",
-        to: "import { CartesianScaleOptions, ChartData, ChartOptions, FontSpec, Scale } from 'chart.js';\nimport { toFont, toPadding } from 'chart.js/helpers';\n",
-        why: 'types and font helpers for fitLabelsToAxisWidth (see below)',
-      },
-      {
-        file: 'components/charts/bars/bars.utils.ts',
-        from: 'const getBarHorizontalChartOptions = (\n',
-        to: "const fitLabelsToAxisWidth = (scale: Scale): void => {\n  const { ticks, grid, title } = scale.options as unknown as CartesianScaleOptions;\n  const ctx = scale.ctx;\n  if (!ticks.display || ticks.mirror || !ctx) return;\n  const fallback = scale.chart.options.font as Partial<FontSpec>;\n  const titleHeight = title.display\n    ? toFont(title.font as Partial<FontSpec>, fallback).lineHeight + toPadding(title.padding as Parameters<typeof toPadding>[0]).height\n    : 0;\n  const maxWidth =\n    scale.maxWidth - (grid.drawTicks ? (grid.tickLength ?? 0) : 0) - titleHeight - ticks.padding * 2;\n  if (!(maxWidth > 0)) return;\n  ctx.save();\n  ctx.font = toFont(ticks.font as Partial<FontSpec>, fallback).string;\n  for (const tick of scale.ticks) {\n    if (typeof tick.label !== 'string' || ctx.measureText(tick.label).width <= maxWidth) continue;\n    let text = tick.label;\n    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxWidth) text = text.slice(0, -1);\n    tick.label = `${text.trimEnd()}…`;\n  }\n  ctx.restore();\n};\n\nconst getBarHorizontalChartOptions = (\n",
-        why: 'y-axis labels of horizontal bars fit the axis; remove once remarkable-ui truncates them',
-      },
-      {
-        file: 'components/charts/bars/bars.utils.ts',
-        from: '        reverse: config.reverseYAxis,\n',
-        to: '        reverse: config.reverseYAxis,\n        afterTickToLabelConversion: fitLabelsToAxisWidth,\n',
-        why: 'applies fitLabelsToAxisWidth to the category axis of horizontal bars (see above)',
-      },
-      // The funnel's widest step spans the drawing area. Its value scale ended
-      // on the next round tick (4,820 became 6,000), so the top step used only
-      // 80-88% of the card's width. With indexAxis 'y', x is the value scale.
-      {
-        file: 'components/charts/funnel/funnel.utils.ts',
-        from: "  const funnelChartOptions: Partial<ChartOptions<'funnel'>> = {\n    indexAxis: 'y',\n",
-        to: "  const funnelChartOptions: Partial<ChartOptions<'funnel'>> = {\n    indexAxis: 'y',\n    scales: { x: { bounds: 'data' } },\n",
-        why: 'the value scale ends at the largest value; remove once remarkable-ui sets it',
-      },
-      // Server rendering (Next.js, Remix, Astro): with no DOM, getStyleNumber
-      // threw on getComputedStyle, at import (TableChartPaginated reads three
-      // sizes at module level) and in render. It now assumes the browser's
-      // default 16px root; in a browser nothing changes.
-      {
-        file: 'styles/styles.utils.ts',
-        from: '  const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);\n',
-        to: "  const rootFontSize =\n    typeof document === 'undefined' ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize);\n",
-        why: 'getStyleNumber must not need a DOM; remove once remarkable-ui guards it',
-      },
-    ],
-  },
   {
     name: 'remarkable-pro',
     dir: path.resolve(ROOT, process.env.REMARKABLE_PRO_DIR ?? '../remarkable-pro'),
@@ -229,9 +54,6 @@ const SOURCES = [
     exclude: EXCLUDE_PRO,
     keep: KEEP_OVERRIDE_PRO,
     importRewrites: {
-      // Longer specifiers first: replacement is exact (quoted) per specifier.
-      '@embeddable.com/remarkable-ui/styles': path.join(UI_OUT, 'styles/index'),
-      '@embeddable.com/remarkable-ui': path.join(UI_OUT, 'index'),
       '@embeddable.com/core': path.join(RUNTIME_DIR, 'core'),
       '@embeddable.com/react': path.join(RUNTIME_DIR, 'react'),
     },
@@ -690,7 +512,7 @@ const syncSource = async (source, errors) => {
 
     if (/\.(ts|tsx)$/.test(rel)) {
       const code = rewriteSource(source, fs.readFileSync(path.join(srcRoot, rel), 'utf8'), rel, outFile, errors);
-      for (const match of code.matchAll(/['"](@embeddable\.com\/[^'"]+)['"]/g)) {
+      for (const match of code.matchAll(/['"](@embeddable\.com\/(?!remarkable-ui['"/])[^'"]+)['"]/g)) {
         errors.push(`${source.name}/${rel}: unmapped Embeddable import ${match[1]}`);
       }
       fs.writeFileSync(outFile, code);

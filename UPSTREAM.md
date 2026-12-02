@@ -1,5 +1,7 @@
 # For upstream (remarkable-ui and remarkable-pro)
 
+> Since 2 Dec 2026 EmKit uses the published `@embeddable.com/remarkable-ui` (3.10.1) instead of a patched copy, so the **remarkable-ui** items below are no longer applied here. Released in 3.10.1: `getStyleNumber` without a DOM, the copy button on focus, heat-map cell names, the funnel scale. Still open upstream, and visible in EmKit until they land: card titles as `<h1>` and KPI numbers and state titles as `<h2>`, heat-map text contrast, horizontal bar labels that fit the axis, and the date picker's locales (about 170 KB gzipped on any page with a chart). The remarkable-pro items are still `contentRewrites`.
+
 Library fixes made in this repo through `contentRewrites` in `scripts/sync.mjs`,
 written up so they can become upstream pull requests, plus library issues found
 and not fixed here. Each rewrite that lands upstream can be deleted from

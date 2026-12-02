@@ -9,7 +9,7 @@ Code samples import from `em-kit`; the package is not published yet. This reposi
 ## Commands
 
 ```bash
-npm run sync         # fetch and regenerate src/generated + src/generated-ui from remarkable-pro + remarkable-ui origin/main, then the exports and props reference
+npm run sync         # fetch and regenerate src/generated from remarkable-pro origin/main, then the exports and props reference
 npm run exports      # regenerate src/components.generated.ts from the component manifest
 npm run types:check  # drift alarm: fails if upstream starts using an Embeddable API the shim lacks
 npm run test         # smoke tests: every exported component × every data state × en/de
@@ -76,7 +76,7 @@ CI: `.github/workflows/ci.yml` checks types, tests and generated exports on ever
 | Path | Owner | What |
 |---|---|---|
 | `src/generated/` | `scripts/sync.mjs` | remarkable-pro `src/` minus the Embeddable layer. **Never edit by hand**; fix upstream and resync. |
-| `src/generated-ui/` | `scripts/sync.mjs` | remarkable-ui `src/`, mirrored so the published package has no `@embeddable.com` dependency. Its npm dependencies are carried in this package.json instead. **Never edit by hand.** |
+| `@embeddable.com/remarkable-ui` | npm | The UI primitives, used as published. `src/generated` imports them as upstream does; a change to them is a pull request on remarkable-ui, not a rewrite here. |
 | `src/runtime/core.ts` | hand-written | Replaces `@embeddable.com/core`: data types (structurally identical), type guards, no-op `defineType`/`defineOption`. |
 | `src/runtime/react.ts` | hand-written | Replaces `@embeddable.com/react`: theme context + `useTheme`. |
 | `src/ChartsProvider.tsx` | hand-written | Merges theme overrides onto the default theme, injects CSS variables and fonts (what Embeddable's lifecycle hook does). |
@@ -116,7 +116,7 @@ MIT, like the upstream remarkable-pro and remarkable-ui repositories it is built
 
 ## Open findings
 
-Resolved: the `@embeddable.com/remarkable-ui` dependency (now mirrored as `src/generated-ui`), the `embeddable` sessionStorage key (rewritten to `emkit` at sync), the `__embeddableVariableMeta` payload field (dead code, removed with `Value`), the `TableScrollable` dataset prop (wrapped with `resetKey`), the `Pro` suffix (dropped from the public API), missing tests (smoke suite in `tests/`), and the gallery gap (every exported component now has a gallery entry).
+Resolved: the `embeddable` sessionStorage key (rewritten to `emkit` at sync), the `__embeddableVariableMeta` payload field (dead code, removed with `Value`), the `TableScrollable` dataset prop (wrapped with `resetKey`), the `Pro` suffix (dropped from the public API), missing tests (smoke suite in `tests/`), and the gallery gap (every exported component now has a gallery entry).
 
 1. No library build or publish step yet (tsup/Vite library mode + CSS modules + SVG assets).
 2. CSS tokens are page-global. `theme.styles` goes on `:root`, so nested providers can't use different styles. JS theme settings (`theme.charts` options, colour maps, i18n) do scope correctly to a nested provider, which is how the hero dashboard gets its own palette. This is by design upstream; use one set of CSS tokens per page.

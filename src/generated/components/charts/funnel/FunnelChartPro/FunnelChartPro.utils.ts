@@ -1,7 +1,7 @@
 /// <reference types="chartjs-chart-funnel" />
 import { DataResponse, Dimension, Measure } from '../../../../../runtime/core';
-import { getChartColors } from '../../../../../generated-ui/index';
-import { styles } from '../../../../../generated-ui/styles/index';
+import { getChartColors } from '@embeddable.com/remarkable-ui';
+import { styles } from '@embeddable.com/remarkable-ui/styles';
 import { ChartData, ChartOptions } from 'chart.js';
 import type { Context } from 'chartjs-plugin-datalabels';
 import type { FunnelChartProProps } from './index';

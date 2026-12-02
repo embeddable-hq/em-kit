@@ -61,7 +61,7 @@ describe('controls', () => {
       ['MultiSelect', <MultiSelect title="Dates" dimension={region} results={regions} />],
       ['TextField', <TextField title="Dates" />],
     ];
-    for (const [name, element] of controls) expect(server(element), name).toContain('<h3>Dates</h3>');
+    for (const [name, element] of controls) expect(server(element), name).toContain('<h1>Dates</h1>');
   });
 
   it('a date picker in another language draws once that language’s date names are loaded', async () => {
@@ -69,9 +69,9 @@ describe('controls', () => {
     const picker = <DateRangePickerCustom title="Dates" onChange={noop} />;
     expect(server(picker, french)).toBe('');
     await loadDayjsLocale('fr');
-    expect(server(picker, french)).toContain('<h3>Dates</h3>');
+    expect(server(picker, french)).toContain('<h1>Dates</h1>');
     // And English still draws at once after it: each render picks its own language.
-    expect(server(picker)).toContain('<h3>Dates</h3>');
+    expect(server(picker)).toContain('<h1>Dates</h1>');
   });
 });
 

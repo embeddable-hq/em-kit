@@ -1,4 +1,4 @@
-import { SelectListOptionProps } from '../../../generated-ui/index';
+import { SelectListOptionProps } from '@embeddable.com/remarkable-ui';
 
 export const Granularity = {
   second: 'second',
