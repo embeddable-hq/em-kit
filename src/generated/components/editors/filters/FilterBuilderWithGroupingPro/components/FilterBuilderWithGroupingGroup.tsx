@@ -1,6 +1,6 @@
 import { DataResponse, DimensionOrMeasure } from '../../../../../../runtime/core';
 import { Fragment, useState } from 'react';
-import { SingleSelectField, Tooltip } from '../../../../../../generated-ui/index';
+import { SingleSelectField, Tooltip } from '@embeddable.com/remarkable-ui';
 import { IconPlus } from '@tabler/icons-react';
 import clsx from 'clsx';
 import { Theme } from '../../../../../theme/theme.types';

@@ -2,7 +2,7 @@ import { DataResponse, DimensionOrMeasure } from '../../../../../runtime/core';
 import { useTheme } from '../../../../../runtime/react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Theme } from '../../../../theme/theme.types';
-import { SingleSelectField } from '../../../../../generated-ui/index';
+import { SingleSelectField } from '@embeddable.com/remarkable-ui';
 import { IconPlus, IconChevronRight, IconChevronLeft } from '@tabler/icons-react';
 import styles from './FilterBuilderWithGroupingPro.module.css';
 import {

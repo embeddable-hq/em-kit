@@ -1,5 +1,5 @@
 import { DataResponse, DimensionOrMeasure } from '../../../../../runtime/core';
-import { SingleSelectField } from '../../../../../generated-ui/index';
+import { SingleSelectField } from '@embeddable.com/remarkable-ui';
 import { Theme } from '../../../../theme/theme.types';
 import FilterBuilderItemValueField from './FilterBuilderItemValueField';
 import { useEffect } from 'react';

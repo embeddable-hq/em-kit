@@ -1,7 +1,7 @@
 import { useTheme } from '../../../../../runtime/react';
 import { Theme } from '../../../../theme/theme.types';
 import { useEffect, useState } from 'react';
-import { SingleSelectField } from '../../../../../generated-ui/index';
+import { SingleSelectField } from '@embeddable.com/remarkable-ui';
 import { getDimensionAndMeasureOptions } from '../../utils/dimensionsAndMeasures.utils';
 import { Dimension, Measure } from '../../../../../runtime/core';
 import { i18n } from '../../../../theme/i18n/i18n';

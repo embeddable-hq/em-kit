@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useDebounce } from '../../../../../generated-ui/index';
+import { useDebounce } from '@embeddable.com/remarkable-ui';
 import { FilterBuilderFilter } from '../filters.utils';
 import { i18n } from '../../../../theme/i18n/i18n';
 import { CssModuleClasses } from '../../../../types/css-modules';

@@ -26,7 +26,7 @@ import {
   useTableGetRowsPerPage,
   useResizeObserver,
   TableSort,
-} from '../../../../../generated-ui/index';
+} from '@embeddable.com/remarkable-ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getTableHeaders, getTableRows } from '../tables.utils';
 import { ChartCardMenuOptionOnClickProps } from '../../../../theme/defaults/defaults.ChartCardMenu.constants';

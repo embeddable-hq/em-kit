@@ -415,7 +415,7 @@ export const DEFAULTS_LEGEND = 'A blank default means the prop is unset unless y
 export type KeyboardRow = { key: string; where: string; what: string };
 
 // From /docs/accessibility#keyboard, narrowed to each component and checked
-// against its source (src/generated-ui/components/charts/tables) in
+// against its source (remarkable-ui, components/charts/tables) in
 // tests/accuracy.test.tsx.
 const SORT: KeyboardRow = {
   key: '`Enter` or `Space`',

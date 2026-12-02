@@ -1,5 +1,5 @@
 import { useTheme } from '../../../../../runtime/react';
-import { FunnelChart } from '../../../../../generated-ui/index';
+import { FunnelChart } from '@embeddable.com/remarkable-ui';
 import { DataResponse, Dimension, Measure } from '../../../../../runtime/core';
 import { mergician } from 'mergician';
 import { Theme } from '../../../../theme/theme.types';

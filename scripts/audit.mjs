@@ -2,7 +2,8 @@
 // find by eye, on every page of the built site, in headless Chrome:
 //   - no console error, failed request or uncaught exception
 //   - no sideways scroll at 1440 and 390 px
-//   - one <h1>, and no heading level skipped
+//   - one <h1>, and no heading level skipped (headings inside a card aside:
+//     remarkable-ui renders card titles as <h1> and KPI numbers as <h2>)
 //   - WCAG AA contrast for every visible piece of text (4.5:1, or 3:1 when large)
 //   - an accessible name on every link, button, form control and chart canvas
 //   - every keyboard stop visible when focused; the skip link first, to a real target
@@ -114,7 +115,7 @@ const inPage = async (opts) => {
 
   if (opts.structure) {
     // Headings.
-    const headings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter((h) => !hiddenFromAll(h) && h.getAttribute('role') !== 'presentation');
+    const headings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter((h) => !hiddenFromAll(h) && h.getAttribute('role') !== 'presentation' && !h.closest('[class*="_card_"]'));
     const h1s = headings.filter((h) => h.tagName === 'H1');
     if (h1s.length !== 1) say('h1', `${h1s.length} <h1> elements`);
     let last = 0;

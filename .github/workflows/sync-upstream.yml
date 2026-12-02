@@ -1,4 +1,4 @@
-# Weekly: pull the latest remarkable-pro and remarkable-ui, regenerate, check,
+# Weekly: pull the latest remarkable-pro, regenerate, check,
 # and open (or update) a PR with the result.
 #
 # The job fails, without a PR, when the sync itself fails. Its log says why:
@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REMARKABLE_PRO_DIR: ${{ github.workspace }}/upstream/remarkable-pro
-      REMARKABLE_UI_DIR: ${{ github.workspace }}/upstream/remarkable-ui
     steps:
       - uses: actions/checkout@v4
 
@@ -30,12 +29,6 @@ jobs:
           path: upstream/remarkable-pro
           fetch-depth: 0
 
-      - uses: actions/checkout@v4
-        with:
-          repository: embeddable-hq/remarkable-ui
-          path: upstream/remarkable-ui
-          fetch-depth: 0
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,7 +36,7 @@ jobs:
 
       - run: npm ci
 
-      # Syncs origin/main of both upstreams, regenerates exports and props,
+      # Syncs origin/main of remarkable-pro, regenerates exports and props,
       # then type-checks and runs the tests.
       - run: npm run check
 
@@ -57,11 +50,9 @@ jobs:
             echo 'Automated weekly sync from upstream `origin/main`. `npm run check` passed.'
             echo
             git diff --stat -- src | tail -1
-            for repo in remarkable-pro remarkable-ui; do
-              echo
-              echo "### $repo"
-              git -C "upstream/$repo" log --oneline "$(previous $repo)..origin/main" -- src
-            done
+            echo
+            echo '### remarkable-pro'
+            git -C upstream/remarkable-pro log --oneline "$(previous remarkable-pro)..origin/main" -- src
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 

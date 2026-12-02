@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { Tooltip } from '../../../../../../generated-ui/index';
+import { Tooltip } from '@embeddable.com/remarkable-ui';
 import clsx from 'clsx';
 import styles from '../FilterBuilderWithGroupingPro.module.css';
 import { i18n } from '../../../../../theme/i18n/i18n';

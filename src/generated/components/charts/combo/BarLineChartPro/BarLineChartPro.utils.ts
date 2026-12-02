@@ -1,13 +1,13 @@
 import { DataResponse, Dimension, Granularity, Measure } from '../../../../../runtime/core';
 import { ChartData, ChartOptions } from 'chart.js';
 import { mergician } from 'mergician';
-import type { ChartClickArgs } from '../../../../../generated-ui/index';
+import type { ChartClickArgs } from '@embeddable.com/remarkable-ui';
 import {
   getChartColors,
   getChartjsAxisOptionsScalesTicksMuted,
   getChartjsAxisOptionsScalesTitle,
   getStyleNumber,
-} from '../../../../../generated-ui/index';
+} from '@embeddable.com/remarkable-ui';
 import { Theme } from '../../../../theme/theme.types';
 import { getThemeFormatter } from '../../../../theme/formatter/formatter.utils';
 import { getDimensionMeasureColor } from '../../../../theme/styles/styles.utils';

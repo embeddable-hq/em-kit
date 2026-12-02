@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Theme } from '../../../../theme/theme.types';
 import FilterBuilderItem from './components/FilterBuilderItem';
 export type FilterBuilderState = { filters: FilterBuilderFilter[]; operator: FilterBuilderAndOrOperator };
-import { ActionIcon, SingleSelectField } from '../../../../../generated-ui/index';
+import { ActionIcon, SingleSelectField } from '@embeddable.com/remarkable-ui';
 import { IconPlus, IconChevronRight, IconChevronLeft } from '@tabler/icons-react';
 import styles from './FilterBuilderPro.module.css';
 import {

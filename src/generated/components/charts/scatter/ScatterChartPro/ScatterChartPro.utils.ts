@@ -5,12 +5,12 @@ import { getTimeRangeFromDimensionValue } from '../../../utils/dimension.utils';
 import { dispatchEventUserInteraction } from '../../../../utils/events.utils';
 import { Theme } from '../../../../theme/theme.types';
 import { getThemeFormatter } from '../../../../theme/formatter/formatter.utils';
-import { getChartColors, getStyleNumber } from '../../../../../generated-ui/index';
+import { getChartColors, getStyleNumber } from '@embeddable.com/remarkable-ui';
 import type {
   ChartClickArgs,
   ScatterChartInputPoint,
   ScatterDatasetExtended,
-} from '../../../../../generated-ui/index';
+} from '@embeddable.com/remarkable-ui';
 import { getDimensionMeasureColor } from '../../../../theme/styles/styles.utils';
 import { DimensionValueOrTimeRange } from '../../charts.types';
 import type { ScatterChartProOptionsClickArg } from './ScatterChartPro.types';

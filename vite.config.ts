@@ -15,6 +15,9 @@ export default defineConfig({
   plugins: [react(), agentPlugin()],
   resolve: { dedupe: ['react', 'react-dom'] },
   server: { port: 5310 },
+  // remarkable-ui's build imports its CSS modules, which Node cannot load:
+  // the prerender and the tests bundle it instead.
+  ssr: { noExternal: ['@embeddable.com/remarkable-ui'] },
   build: {
     // .vite/manifest.json says which chunks a page needs: scripts/site-build.mjs
     // reads it to preload them from each page's HTML, then removes it.
@@ -32,5 +35,6 @@ export default defineConfig({
     root: '.',
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
+    server: { deps: { inline: ['@embeddable.com/remarkable-ui'] } },
   },
 });

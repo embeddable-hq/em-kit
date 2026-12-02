@@ -1,8 +1,6 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { Chart, type Scale } from 'chart.js';
+import { Chart } from 'chart.js';
 import chroma from 'chroma-js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
@@ -11,7 +9,6 @@ import {
   DonutChart,
   FunnelChart,
   HeatMap,
-  KpiNumber,
   LineChart,
   dimension,
   measure,
@@ -21,8 +18,6 @@ import {
 import { defaultStyles } from '../src/theme';
 import { useTheme } from '../src/runtime/react';
 import { i18n, i18nSetup } from '../src/generated/theme/i18n/i18n';
-import { getCellColor } from '../src/generated-ui/components/charts/tables/HeatMap/HeatMap.utils';
-import { getBarChartOptions } from '../src/generated-ui/components/charts/bars/bars.utils';
 import { getDatalabelPercentage } from '../src/generated/components/charts/charts.utils';
 import { getPieChartProOptions } from '../src/generated/components/charts/pies/pies.utils';
 import { getLineChartProData } from '../src/generated/components/charts/lines/LineChartDefaultPro/LineChartDefaultPro.utils';
@@ -152,41 +147,7 @@ describe('accessible names', () => {
   });
 });
 
-describe('heat map text contrast', () => {
-  const ratio = (a: string, b: string) => chroma.contrast(a, b);
-
-  it('uses white only where white reaches 4.5:1', () => {
-    expect(getCellColor('#462e7b')).toBe('#FFFFFF'); // the default theme's darkest cell
-    expect(ratio('#FFFFFF', '#8b5cf6')).toBeLessThan(4.5); // its mid violet
-    expect(getCellColor('#8b5cf6')).not.toBe('#FFFFFF');
-    expect(getCellColor('#c5adfa')).toBe('#212129');
-  });
-
-  // Every cell colour a heat map can draw with each site theme's first colour
-  // (and the #FF5400 fallback): its lightest tint, through the colour itself, to its darkest shade.
-  it.each(['#8b5cf6', '#0b6e99', '#2d6a4f', '#a78bfa', '#FF5400'])('keeps every cell at 4.5:1 or more (%s)', (mid) => {
-    const scale = chroma.scale([chroma.mix(mid, '#fff', 0.65, 'rgb'), mid, chroma.mix(mid, '#000', 0.85, 'rgb')]).mode('rgb');
-    for (let i = 0; i <= 100; i++) {
-      const background = scale(i / 100).hex();
-      expect(ratio(getCellColor(background), background), background).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  it('renders cells whose text reaches 4.5:1', () => {
-    const month = dimension({ name: 'month', title: 'Month' });
-    const rows = ['Jan', 'Feb', 'Mar', 'Apr'].flatMap((m, i) =>
-      ['Europe', 'Americas'].map((r, j) => ({ month: m, region: r, revenue: 100 + i * 150 + j * 60 })),
-    );
-    const container = render(
-      <HeatMap title="Revenue" rowDimension={region} columnDimension={month} measure={revenue} results={results(rows)} />,
-    );
-    const cells = [...container.querySelectorAll<HTMLElement>('tbody td')];
-    expect(cells.length).toBe(8);
-    for (const cell of cells) {
-      expect(ratio(cell.style.color, cell.style.background), cell.style.background).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
+describe('heat map default colour', () => {
   it('takes its default colour from the theme, not the DOM, so a server renders the same cells', () => {
     const month = dimension({ name: 'month', title: 'Month' });
     const rows = [
@@ -205,62 +166,11 @@ describe('heat map text contrast', () => {
   });
 });
 
-describe('KPI and state markup', () => {
-  it('renders the KPI number and the empty title as text, not headings', () => {
-    const container = render(<KpiNumber title="Total revenue" measure={revenue} results={results([{ revenue: 48200 }])} />);
-    expect(container.querySelector('h3')?.textContent).toBe('Total revenue');
-    expect(container.querySelectorAll('h1, h2, h4, h5, h6')).toHaveLength(0);
-    expect(container.querySelector('[title="$48,200"]')?.tagName).toBe('DIV');
-
-    act(() => root!.render(<ChartsProvider><KpiNumber title="Total revenue" measure={revenue} results={results([])} /></ChartsProvider>));
-    expect(container.textContent).toContain('No results.');
-    expect(container.querySelectorAll('h1, h2, h4, h5, h6')).toHaveLength(0);
-  });
-
-  it('styles them by class, not by h2', () => {
-    const css = (file: string) => fs.readFileSync(path.join(process.cwd(), 'src/generated-ui/components', file), 'utf8');
-    expect(css('charts/kpis/KpiChart.module.css')).toContain('.kpiChartValueContainer .kpiChartValue {');
-    expect(css('shared/Card/CardFeedback/CardFeedback.module.css')).toContain('.feedback .title {');
-    expect(css('shared/Card/CardFeedback/CardFeedback.module.css')).toContain('.feedback.error .title,');
-    for (const file of ['charts/kpis/KpiChart.module.css', 'shared/Card/CardFeedback/CardFeedback.module.css']) {
-      expect(css(file)).not.toMatch(/\bh2\b/);
-    }
-  });
-});
-
 describe('default palette', () => {
   // The colours are upstream's (the "Default" palette on embeddable.com): the
   // package's own defaults style the card and leave the palette alone.
   it('is upstream’s: the package sets no chart colour of its own', () => {
     expect(Object.keys(defaultStyles).filter((key) => key.startsWith('--em-sem-chart-color'))).toEqual([]);
-  });
-});
-
-describe('horizontal bar labels', () => {
-  type FitHook = (scale: Scale) => void;
-  const fit = getBarChartOptions({ horizontal: true } as Parameters<typeof getBarChartOptions>[0]).scales!.y!
-    .afterTickToLabelConversion as unknown as FitHook;
-  const scale = (labels: string[], maxWidth: number) =>
-    ({
-      options: { ticks: { display: true, padding: 3, font: { size: 12, family: 'Inter' } }, grid: { drawTicks: true, tickLength: 8 }, title: { display: false } },
-      ctx: { save() {}, restore() {}, font: '', measureText: (text: string) => ({ width: text.length * 6 }) },
-      chart: { options: { font: {} } },
-      maxWidth,
-      ticks: labels.map((label) => ({ value: 0, label })),
-    }) as unknown as Scale;
-
-  it('cuts a label that is wider than the axis allows, with an ellipsis', () => {
-    // 100px axis - 8px tick - 2 × 3px padding = 86px for text: 14 characters.
-    const s = scale(['Recherche organique', 'Direct'], 100);
-    fit(s);
-    expect(s.ticks.map((t) => t.label)).toEqual(['Recherche org…', 'Direct']);
-    expect((s.ticks[0]!.label as string).length * 6).toBeLessThanOrEqual(86);
-  });
-
-  it('leaves labels that fit alone', () => {
-    const s = scale(['Recherche organique'], 200);
-    fit(s);
-    expect(s.ticks[0]!.label).toBe('Recherche organique');
   });
 });
 

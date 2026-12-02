@@ -9,7 +9,8 @@ import { canonicalPath } from '../site/content/routes';
 import { renderRoute } from '../site/prerender';
 
 // The static build's page HTML: the real content is in the server render and
-// the head is the page's own. (npm run site:check runs the same over every page.)
+// the head is the page's own. A card's title is an <h1> in remarkable-ui, so the
+// page's own <h1> is counted without those. (npm run site:check runs the same over every page.)
 const template =
   '<!doctype html><html><head><title>EmKit · default</title><meta name="description" content="x" /><meta property="og:title" content="x" /></head><body><div id="root"></div></body></html>';
 const render = (path: string) => applyHead(template, headFor(path)).replace('<div id="root"></div>', `<div id="root">${renderRoute(path)}</div>`);
@@ -18,7 +19,7 @@ const text = (html: string) => html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
 describe('prerendered pages', () => {
   it.each(['/', '/docs/quick-start', '/docs/components', '/docs/components/bar-chart'])('%s has its content and head', (path) => {
     const html = render(path);
-    expect((html.match(/<h1[\s>]/g) ?? []).length).toBe(1);
+    expect((html.match(/(?<!cardHeaderTitle_\w+">)<h1[\s>]/g) ?? []).length).toBe(1);
     expect(html).toContain(`<link rel="canonical" href="${headFor(path).canonical}" />`);
     expect(html).toMatch(/<link rel="alternate" type="text\/markdown" href="[^"]+\.md" \/>/);
     expect(html.match(/<title>/g)).toHaveLength(1);
@@ -110,7 +111,7 @@ describe('code splitting', () => {
     }
     const html = render('/docs/components/bar-chart/playground');
     expect(html).not.toContain('Loading…');
-    expect((html.match(/<h1[\s>]/g) ?? []).length).toBe(1);
+    expect((html.match(/(?<!cardHeaderTitle_\w+">)<h1[\s>]/g) ?? []).length).toBe(1);
     expect(text(html)).toContain('Bar chart playground');
     expect(text(html)).toContain('onBarClicked');
     expect(text(render('/examples/ai-chat'))).toContain('Try your own spec');

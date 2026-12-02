@@ -9,7 +9,7 @@ import {
   ActionIcon,
   SelectFieldContent,
   SelectListOption,
-} from '../../../../../../generated-ui/index';
+} from '@embeddable.com/remarkable-ui';
 import styles from './ChartCardMenuPro.module.css';
 import {
   ChartCardMenuOption,
