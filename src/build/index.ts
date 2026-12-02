@@ -8,7 +8,7 @@
 // never use it alone (see the "Build your own chart" docs).
 
 import type { ComponentProps } from 'react';
-import { KpiChart } from '@embeddable.com/remarkable-ui';
+import type { KpiChart } from '@embeddable.com/remarkable-ui';
 import { useTheme } from '../runtime/react';
 import type { Theme } from '../generated/theme/theme.types';
 

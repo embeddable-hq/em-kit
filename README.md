@@ -59,7 +59,7 @@ Docs pages are data, not JSX, so one source renders the page, its "On this page"
 
 Theme, language and dataset are site-wide settings, persisted in `localStorage`. Adding a chart means adding a registry entry.
 
-`REMARKABLE_PRO_REF=<ref>` / `REMARKABLE_UI_REF=<ref>` sync from another ref (default `origin/main`, fetched first; `SYNC_NO_FETCH=1` skips the fetch). Uncommitted upstream work is never synced.
+`REMARKABLE_PRO_REF=<ref>` syncs from another ref (default `origin/main`, fetched first; `SYNC_NO_FETCH=1` skips the fetch). Uncommitted upstream work is never synced.
 
 ### Adding a new Remarkable component
 
