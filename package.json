@@ -1,6 +1,6 @@
 {
   "name": "em-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "EmKit by Embeddable: finished React chart, KPI and table components for teams that already have a data layer.",
   "keywords": [
     "react",
@@ -74,7 +74,7 @@
     "dayjs": "^1.11.14",
     "dom-to-image-more": "^3.6.3",
     "fast-equals": "^6.0.0",
-    "i18next": "^25.3.2",
+    "i18next": "^26.7.2",
     "mergician": "^2.0.2",
     "react-chartjs-2": "^5.3.0",
     "react-day-picker": "^9.12.0",

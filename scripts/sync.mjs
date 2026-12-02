@@ -343,12 +343,6 @@ const SOURCES = [
         to: "  const [showMaximizedDialog, setShowMaximizedDialog] = useState(false);\n\n  const canvasLabel = [title, description].filter(Boolean).join('. ');\n  React.useEffect(() => {\n    const card = cardRef.current;\n    if (!card || !canvasLabel || typeof MutationObserver === 'undefined') return;\n    const nameCanvases = () =>\n      card.querySelectorAll('canvas').forEach((canvas) => {\n        if (canvas.getAttribute('aria-label') !== canvasLabel) canvas.setAttribute('aria-label', canvasLabel);\n      });\n    nameCanvases();\n    const observer = new MutationObserver(nameCanvases);\n    observer.observe(card, { childList: true, subtree: true });\n    return () => observer.disconnect();\n  }, [canvasLabel, showMaximizedDialog]);\n",
         why: 'each chart canvas needs an accessible name; remove once remarkable-ui passes one to the canvas',
       },
-      {
-        file: 'theme/i18n/i18n.ts',
-        from: '    interpolation: {\n      escapeValue: false,\n    },\n  });\n',
-        to: '    interpolation: {\n      escapeValue: false,\n    },\n    showSupportNotice: false,\n  });\n',
-        why: "i18next logs a Locize advert in every host app's console unless told not to; remove once remarkable-pro sets it",
-      },
       // The comparison series reads "Customers (previous period)", not
       // "Compared Customers" ("Verglichen Kunden" in German).
       {
