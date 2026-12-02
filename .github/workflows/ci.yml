@@ -26,3 +26,6 @@ jobs:
       - run: npm run types:check
 
       - run: npm test
+
+      # The npm package builds, with its types.
+      - run: npm run build

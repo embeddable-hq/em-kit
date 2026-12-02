@@ -1,6 +1,6 @@
 {
   "name": "em-kit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "EmKit by Embeddable: finished React chart, KPI and table components for teams that already have a data layer.",
   "keywords": [
     "react",
@@ -22,13 +22,33 @@
   },
   "bugs": "https://github.com/embeddable-hq/em-kit/issues",
   "author": "Embeddable (https://embeddable.com)",
-  "private": true,
   "type": "module",
   "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "default": "./dist/ai.js"
+    },
+    "./build": {
+      "types": "./dist/build.d.ts",
+      "default": "./dist/build.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "sync": "node scripts/sync.mjs && node scripts/exports.mjs && node scripts/props.mjs",
     "exports": "node scripts/exports.mjs",
     "types:check": "tsc --noEmit",
+    "build": "rm -rf dist && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && rollup -c rollup.dts.config.mjs --silent && rm -rf dist/types",
+    "prepublishOnly": "npm run build",
     "dev": "vite",
     "site:build": "node scripts/site-build.mjs",
     "site:check": "node scripts/site-build.mjs --check",
@@ -76,6 +96,7 @@
     "jsdom": "^30.1.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "rollup-plugin-dts": "^6.5.1",
     "sugar-high": "^2.4.1",
     "ts-json-schema-generator": "^2.9.0",
     "typescript": "^5.8.3",
