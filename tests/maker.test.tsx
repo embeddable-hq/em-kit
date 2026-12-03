@@ -25,9 +25,12 @@ const layout = () => {
 describe('who makes EmKit', () => {
   it('is named and linked in the header and the footer of every page', () => {
     const root = layout();
-    const header = root.querySelector('header .nav__by') as HTMLAnchorElement;
-    expect(header.textContent).toBe(`by ${BRAND.maker.name}`);
+    // The header shows Embeddable's logo, linked and named for screen readers, beside the product name.
+    const header = root.querySelector('header .nav__maker') as HTMLAnchorElement;
+    expect(header.getAttribute('aria-label')).toBe(BRAND.maker.name);
     expect(header.getAttribute('href')).toBe('https://embeddable.com');
+    expect(header.querySelectorAll('svg')).toHaveLength(2);
+    expect(root.querySelector('header .nav__brand')!.textContent).toBe(BRAND.name);
     const footer = root.querySelector('footer')!;
     expect(footer.textContent).toContain(`${BRAND.name} is by ${BRAND.maker.name}, MIT licensed`);
     expect([...footer.querySelectorAll('a')].filter((a) => a.getAttribute('href') === BRAND.maker.url).length).toBeGreaterThanOrEqual(1);

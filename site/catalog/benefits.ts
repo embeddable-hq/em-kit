@@ -12,7 +12,8 @@ import type { ComponentType } from 'react';
 
 // What every component already does, as the landing page tells it: the
 // reason to use this rather than a chart library. Each item says exactly what
-// is handled, in a sentence or two, and is only listed if the page proves it:
+// is handled, in one or two short sentences of about the same length as the
+// others (the designer's review, 2 Dec 2026), and is only listed if the page proves it:
 // `proof` is the place on the landing page where the visitor can see or try
 // it, and is the item's one link. `path` is the guide that documents it; the
 // landing does not link it (the docs do). The comparison with a chart
@@ -32,7 +33,7 @@ export type Benefit = {
 export const benefits: Benefit[] = [
   {
     title: 'Formatting',
-    text: 'Set a currency, a prefix, decimals or compact numbers once on a field. Axis ticks, value labels, tooltips and exports all follow, in the reader’s locale.',
+    text: 'Set currency or decimals once per field. Ticks, labels, tooltips and exports follow.',
     proof: { href: '#live-card', label: 'Hover a bar on the card below', direction: 'below' },
     path: '/docs/describing-your-data',
     guide: 'Describing your data',
@@ -40,7 +41,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Colours and themes',
-    text: 'One theme object sets the colours, fonts, corner radius and spacing of every component. A value such as “Enterprise” keeps its colour from one chart to the next.',
+    text: 'One theme styles every component. A value like “Enterprise” keeps its colour everywhere.',
     proof: { href: '#charts', label: 'Try the themes above', direction: 'above' },
     path: '/docs/theming',
     guide: 'Theming',
@@ -48,7 +49,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Time series',
-    text: 'Dates are labelled for their granularity, and periods missing from your rows are added, so a gap shows as a gap. A picker in the card switches between weeks, months and quarters.',
+    text: 'Missing periods show as gaps. A picker in the card switches weeks, months and quarters.',
     proof: { href: '#time-series', label: 'In the area chart above', direction: 'above' },
     path: '/docs/time-series',
     guide: 'Time series',
@@ -56,7 +57,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Loading, empty and error states',
-    text: 'Every card draws its own skeleton, empty state and error message from the one `results` prop, so you design none of them.',
+    text: 'Each card draws its own skeleton, empty state and error message from one `results` prop.',
     proof: { href: '#states', label: 'Try them on the card below', direction: 'below' },
     path: '/docs/loading-empty-and-errors',
     guide: 'Loading, empty and errors',
@@ -64,7 +65,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Export',
-    text: 'The menu in each card’s corner downloads its data as CSV or Excel, saves the chart as a PNG and opens it full screen.',
+    text: 'Each card’s menu downloads CSV or Excel, saves a PNG and opens the chart full screen.',
     proof: { href: '#live-card', label: 'Open the menu on the card below', direction: 'below' },
     path: '/docs/tables',
     guide: 'Tables',
@@ -72,7 +73,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Translations',
-    text: 'Titles, field names, values, dates and numbers follow the provider’s language. English, German and French are built in, and you can add your own.',
+    text: 'Titles, dates and numbers follow the provider’s language. EN, DE and FR are built in.',
     proof: { href: '#charts', label: 'Try DE or FR above', direction: 'above' },
     path: '/docs/localisation',
     guide: 'Localisation',
@@ -80,7 +81,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Click events',
-    text: 'A click hands your handler the value or the period that was clicked, typed, ready to use as a filter.',
+    text: 'A click hands your handler the clicked value or period, typed and ready to filter on.',
     proof: { href: '#clicks', label: 'Click a bar below', direction: 'below' },
     path: '/docs/events',
     guide: 'Events',
@@ -88,7 +89,7 @@ export const benefits: Benefit[] = [
   },
   {
     title: 'Charts and tables from one description',
-    text: 'Describe a field once. The same fields and rows drive bars, lines, pies, KPIs, tables, pivot tables and heat maps.',
+    text: 'Describe a field once. Those fields and rows drive bars, lines, pies, KPIs and tables.',
     proof: { href: '#charts', label: 'See eight of them above', direction: 'above' },
     path: '/docs/describing-your-data',
     guide: 'Describing your data',

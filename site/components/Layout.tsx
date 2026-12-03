@@ -2,6 +2,7 @@ import { IconMenu2, IconX } from '@tabler/icons-react';
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { BRAND, TRACKING } from '../config';
 import { Sidebar } from './DocsLayout';
+import { EmbeddableLogo } from './EmbeddableLogo';
 import { SearchButton } from './SearchButton';
 
 // The first page of the docs; the guides and the component pages are all under /docs.
@@ -114,17 +115,15 @@ export const Layout = ({ route, children }: { route: string; children: ReactNode
     </a>
     <header className="nav">
       <div className="nav__inner container container--wide">
+        {/* The lockup Remarkable Pro uses: Embeddable's logo, a divider, then the product with its suffix in bold. */}
         <div className="nav__id">
-          <a className="nav__brand" href="/">
-            <span className="nav__logo" aria-hidden>
-              <span />
-              <span />
-              <span />
-            </span>
-            {BRAND.name}
+          <a className="nav__maker" href={BRAND.maker.url} aria-label={BRAND.maker.name} data-gtm-event={TRACKING.outboundEvent}>
+            <EmbeddableLogo />
           </a>
-          <a className="nav__by" href={BRAND.maker.url} data-gtm-event={TRACKING.outboundEvent}>
-            by {BRAND.maker.name}
+          <span className="nav__divider" aria-hidden />
+          <a className="nav__brand" href="/">
+            {BRAND.name.slice(0, 2)}
+            <b>{BRAND.name.slice(2)}</b>
           </a>
         </div>
         <div className="nav__links">

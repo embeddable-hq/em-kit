@@ -25,29 +25,55 @@
   padding-bottom: 2px;
 }
 
-/* The brand and who makes it: "EmKit  by Embeddable". */
+/* The brand lockup, as Remarkable Pro's: Embeddable's logo, a divider, "EmKit" with Kit in bold. */
 .nav__id {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   white-space: nowrap;
 }
 
-.nav__by {
-  padding: 4px 0;
-  font-size: 0.85rem;
-  color: var(--s-text-muted);
+.nav__maker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #242635;
+}
+
+.nav__maker svg {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+
+.nav__divider {
+  width: 1px;
+  height: 24px;
+  background: var(--s-border);
+}
+
+.nav__brand {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--s-text);
   text-decoration: none;
 }
 
-.nav__by:hover {
-  color: var(--s-text);
+.nav__brand b {
+  font-weight: 700;
+}
+
+/* On a phone only the symbol shows, as on embeddable.com. */
+@media (max-width: 600px) {
+  .nav__maker .emb-logo__wordmark {
+    display: none;
+  }
 }
 
 .nav__links a:focus-visible,
 .mobile-menu a:focus-visible,
 .nav__brand:focus-visible,
-.nav__by:focus-visible,
+.nav__maker:focus-visible,
 .nav__icon-button:focus-visible,
 .footer a:focus-visible {
   outline: 2px solid var(--s-accent);

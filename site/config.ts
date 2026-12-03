@@ -1,11 +1,19 @@
 // Name decided 2026-11-17: EmKit, npm package em-kit, at emkit.embeddable.com.
 // "em" is the prefix of every theme variable (--em-*) and short for Embeddable.
+// The hero: a short headline, then the sentence that says what every component
+// handles (the designer's review, 2 Dec 2026: the headline had too much text).
+const headline = 'Robust charting components for React';
+const lede = 'EmKit, by Embeddable: charts, KPIs and tables that handle loading, empty and error states, formatting, themes and export.';
+
 export const BRAND = {
   name: 'EmKit',
   packageName: 'em-kit',
   // Where the site will be published: used for canonical links, llms.txt and the sitemap.
   url: 'https://emkit.embeddable.com',
-  tagline: 'Finished React chart components for teams that already have a data layer. A chart library draws the chart; EmKit, by Embeddable, ships the whole card.',
+  headline,
+  lede,
+  // The description in the head, llms.txt and the Markdown home page: the hero's two lines.
+  tagline: `${headline}. ${lede}`,
   // Who makes it. Every page says so (header and footer), and so do llms.txt,
   // the Markdown home page, the README and package.json.
   maker: { name: 'Embeddable', url: 'https://embeddable.com' },

@@ -31,8 +31,10 @@ fail. 10 means every check passes and nothing on the page gets in the way;
 
 ## A. Landing page: the pitch
 
-- **Must:** the headline and one sentence under it say what EmKit is, who it is
-  for and why it differs from a chart library. No jargon. [Tremor, Recharts]
+- **Must:** the headline says what EmKit is in a few words, and the sentence
+  under it says who makes it and what every component handles, which is how it
+  differs from a chart library. No jargon. [Tremor, Recharts; designer's
+  review, 2 Dec 2026: the old headline had too much text]
 - **Must:** a live, interactive chart is visible without scrolling on a
   1440×900 screen. [Recharts, Tremor]
 - **Must:** the install command, with a copy button, is on the landing page
