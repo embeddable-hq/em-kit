@@ -1,19 +1,26 @@
 {
   "name": "em-kit",
   "version": "0.1.1",
-  "description": "EmKit by Embeddable: finished React chart, KPI and table components for teams that already have a data layer.",
+  "description": "EmKit by Embeddable: an open-source (MIT) React library of finished chart, KPI, table and control components, for teams that already have a data layer.",
   "keywords": [
     "react",
     "charts",
+    "react-charts",
+    "chart-library",
     "chart.js",
     "dashboard",
     "kpi",
     "table",
+    "data-table",
+    "date-range-picker",
+    "filter-builder",
+    "dashboard-components",
     "data visualization",
     "customer-facing analytics",
     "embedded analytics",
     "multi-tenant",
-    "embeddable"
+    "embeddable",
+    "open-source"
   ],
   "homepage": "https://emkit.embeddable.com",
   "repository": {

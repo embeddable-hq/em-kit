@@ -1,5 +1,6 @@
 import { chartGuidance, renderChartTool } from '../../src/ai';
 import { CHART_KINDS } from '../../src/spec';
+import { countWords } from '../catalog/registry';
 import { installMarkdown } from '../components/InstallCommand';
 import { BRAND, platformMarkdown } from '../config';
 import { componentProps, typeDefinitions } from '../generated/props';
@@ -434,6 +435,78 @@ export const guides: Guide[] = [
       { h2: 'If you need the data layer too', id: 'embeddable' },
       { md: BRAND.relation },
       { md: platformMarkdown },
+    ],
+  },
+  {
+    slug: 'compare',
+    title: `How ${BRAND.name} compares`,
+    section: 'Getting started',
+    description: `Recharts, Chart.js, ECharts, Nivo and Tremor next to ${BRAND.name}: what each one is, and when it is the better choice.`,
+    blocks: [
+      {
+        md: `Recharts, Chart.js, ECharts and Nivo draw charts, and Tremor adds dashboard parts around Recharts. ${BRAND.name} is finished cards: each chart, KPI and table brings its own states, formatting, theme, translations and export. Every fact about another library below links to its own docs, README or npm entry, as read on 4 December 2026.`,
+      },
+      { h2: 'At a glance' },
+      {
+        md: [
+          '| Library | Licence | Draws with | React | What you get |',
+          '|---|---|---|---|---|',
+          `| ${BRAND.name} | MIT | Chart.js, on canvas | 19.1.1 or later | ${countWords()} |`,
+          '| Recharts | MIT | SVG, with React and D3 | 16.8 to 19 | Chart parts (axes, grid, tooltip, lines) that you compose into a chart |',
+          '| Chart.js | MIT | Canvas | Not a React library | Bar, line, area, pie, doughnut, bubble, scatter, radar and polar area charts |',
+          '| ECharts | Apache 2.0 | Canvas or SVG | Not a React library | 22 series types, maps, graphs, sankey and candlestick among them |',
+          '| Nivo | MIT | SVG, canvas or HTML, by chart | 16.14 to 19 | 28 chart packages, installed one by one |',
+          '| Tremor | Apache 2.0 | Recharts, styled with Tailwind CSS | 18 (npm package) | Charts and dashboard parts, as a package or as code you copy in |',
+        ].join('\n'),
+      },
+      { h2: 'Recharts' },
+      {
+        md: [
+          '- A chart library built with React and D3 that draws SVG; a line chart is composed of separate axis, tooltip, grid and line components ([README](https://github.com/recharts/recharts)).',
+          '- MIT, and React 16.8 to 19 as peer dependencies, with `react-is` installed at your React version ([npm](https://www.npmjs.com/package/recharts)).',
+          '- **Choose it** when your app is on a React version older than 19.1.1, or when you want to assemble each chart from parts and style its SVG yourself.',
+        ].join('\n'),
+      },
+      { h2: 'Chart.js' },
+      {
+        md: [
+          '- A canvas chart library for JavaScript, with no framework dependency ([GitHub](https://github.com/chartjs/Chart.js), [npm](https://www.npmjs.com/package/chart.js)).',
+          '- Its chart types: bar, line, area, pie and doughnut, bubble, scatter, radar and polar area, which can be mixed in one chart ([docs](https://github.com/chartjs/Chart.js/tree/master/docs/charts)).',
+          `- ${BRAND.name} draws its charts with Chart.js 4, and takes Chart.js options per chart type ([Theming](/docs/theming)).`,
+          '- **Choose it** when your app is not React, or when it needs one or two charts and nothing around them.',
+        ].join('\n'),
+      },
+      { h2: 'ECharts' },
+      {
+        md: [
+          '- Apache ECharts, under the Apache 2.0 licence, is written in JavaScript on the zrender canvas library ([README](https://github.com/apache/echarts)), and can render to canvas or SVG ([handbook](https://echarts.apache.org/handbook/en/best-practices/canvas-vs-svg/)).',
+          '- It has 22 series types, among them candlestick, gauge, graph, map, sankey, sunburst, tree and treemap ([source](https://github.com/apache/echarts/tree/master/src/chart)); the ECharts GL extension adds 3D plots and globes ([README](https://github.com/apache/echarts)).',
+          '- The package has no React dependency; `echarts-for-react`, under MIT, wraps it as a React component ([npm](https://www.npmjs.com/package/echarts-for-react)).',
+          `- **Choose it** when you need one of those chart types, which ${BRAND.name} has no component for, or the same charts outside React.`,
+        ].join('\n'),
+      },
+      { h2: 'Nivo' },
+      {
+        md: [
+          '- React chart components built on D3, as SVG, HTML or canvas charts, with server-side rendering and an HTTP API ([README](https://github.com/plouc/nivo)).',
+          '- You install `@nivo/core` and one package per chart type: 28 of them, calendar, chord, sankey, treemap and waffle among them ([packages](https://github.com/plouc/nivo/tree/master/packages)).',
+          '- MIT, with React 16.14 to 19 as its peer dependency ([npm](https://www.npmjs.com/package/@nivo/core)).',
+          `- **Choose it** when you need SVG or charts rendered on the server, or a chart type ${BRAND.name} does not have.`,
+        ].join('\n'),
+      },
+      { h2: 'Tremor' },
+      {
+        md: [
+          '- Copy-and-paste React components for charts and dashboards, built on Tailwind CSS and Radix UI, under Apache 2.0 ([README](https://github.com/tremorlabs/tremor)); their charts use Recharts ([package.json](https://github.com/tremorlabs/tremor/blob/main/package.json)).',
+          '- The npm package, `@tremor/react`, needs Tailwind CSS set up in the project ([README](https://github.com/tremorlabs/tremor-npm)); its latest release, 3.18.7, came out on 13 January 2025, with React 18 as its peer dependency ([npm](https://www.npmjs.com/package/@tremor/react)).',
+          '- **Choose it** when your app is styled with Tailwind CSS and you want the components’ source in your own repository.',
+        ].join('\n'),
+      },
+      { h2: `Where ${BRAND.name} fits` },
+      {
+        md: `A React app, on 19.1.1 or later, with several charts, KPIs, tables and filters that must load, fail, format, theme, translate and export the same way. [Why ${BRAND.name}](/docs/why#when-it-pays-off) gives the reasons and the same card written both ways, and says [when a chart library is the better fit](/docs/why#when-to-use-something-else).`,
+      },
+      { md: `${BRAND.name} is MIT licensed: the [licence](${BRAND.repository}/blob/main/LICENSE) and the code are on GitHub.` },
     ],
   },
   {

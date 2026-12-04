@@ -1,6 +1,6 @@
 # EmKit
 
-Finished React chart, KPI and table components by [Embeddable](https://embeddable.com), for teams that already have a data layer. MIT licensed. Docs: [emkit.embeddable.com](https://emkit.embeddable.com).
+An open-source (MIT) React library of 38 finished components (25 charts, KPIs and tables, and 13 controls) by [Embeddable](https://embeddable.com), for teams that already have a data layer. Docs: [emkit.embeddable.com](https://emkit.embeddable.com). The code is on [GitHub](https://github.com/embeddable-hq/em-kit) and the package on [npm](https://www.npmjs.com/package/em-kit).
 
 EmKit is Embeddable’s chart components as a standalone React library: you bring the data. Inside Embeddable the same components are called Remarkable Pro. [Embeddable](https://embeddable.com) adds the data layer, multi-tenant security and self-serve dashboards for your customers.
 
@@ -53,6 +53,7 @@ A chart fills its container, so give the container a height. In Next.js, put the
 ## Docs
 
 - [Quick start](https://emkit.embeddable.com/docs/quick-start)
+- [Why EmKit](https://emkit.embeddable.com/docs/why), and [how it compares](https://emkit.embeddable.com/docs/compare) with Recharts, Chart.js, ECharts, Nivo and Tremor
 - [Components](https://emkit.embeddable.com/docs/components), each with a live example and its props
 - [Theming](https://emkit.embeddable.com/docs/theming)
 - [Troubleshooting](https://emkit.embeddable.com/docs/troubleshooting)
