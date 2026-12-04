@@ -135,39 +135,6 @@ p {
   height: 60px;
 }
 
-.nav__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: -0.01em;
-}
-
-.nav__logo {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 18px;
-}
-
-.nav__logo span {
-  width: 5px;
-  border-radius: 2px;
-  background: var(--s-text);
-}
-
-.nav__logo span:nth-child(1) {
-  height: 8px;
-}
-.nav__logo span:nth-child(2) {
-  height: 18px;
-  background: linear-gradient(var(--s-accent-2), var(--s-accent));
-}
-.nav__logo span:nth-child(3) {
-  height: 12px;
-}
-
 .nav__links {
   display: flex;
   gap: 20px;

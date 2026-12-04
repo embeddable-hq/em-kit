@@ -67,17 +67,20 @@ const read = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8')
 const site = { themeId: 'default', languageId: 'en', datasetId: 'saas' } as const;
 
 describe('landing page: the pitch', () => {
-  it('has one H1 that says what it is and who it is for', () => {
+  it('has one H1 that says what it is, in a few words', () => {
     const h1 = [...html.matchAll(/(?<!cardHeaderTitle_\w+">)<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => strip(m[1]!).trim());
     expect(h1).toHaveLength(1);
-    expect(h1[0]).toMatch(/React chart components/);
-    expect(h1[0]).toMatch(/data layer/);
+    expect(h1[0]).toBe(BRAND.headline);
+    expect(h1[0]!.split(' ').length).toBeLessThanOrEqual(6);
+    expect(h1[0]).toMatch(/chart/i);
+    expect(h1[0]).toMatch(/React/);
   });
 
-  it('says how it differs from a chart library in the sentence under the headline', () => {
+  it('says who makes it and what every component handles in the sentence under the headline', () => {
     const lede = strip(html.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] ?? '');
-    expect(lede).toMatch(/chart library/);
-    expect(lede).toContain(BRAND.name);
+    expect(lede).toBe(BRAND.lede);
+    expect(lede).toContain(`${BRAND.name}, by ${BRAND.maker.name}`);
+    for (const part of ['loading', 'error', 'formatting', 'export']) expect(lede).toContain(part);
   });
 
   it('has two calls to action in the hero and one at the foot', () => {
@@ -167,10 +170,14 @@ describe('landing page: benefits', () => {
     expect(benefits.length).toBeLessThanOrEqual(8);
     for (const benefit of benefits) {
       const words = wordsIn(benefit.text).length;
-      expect(words, benefit.title).toBeGreaterThanOrEqual(15);
-      expect(words, benefit.title).toBeLessThanOrEqual(36);
+      expect(words, benefit.title).toBeGreaterThanOrEqual(11);
+      expect(words, benefit.title).toBeLessThanOrEqual(18);
       expect(benefit.text.split(/(?<=[.!?])\s+/).length, benefit.title).toBeLessThanOrEqual(2);
     }
+    // The cards read as a set: no card has much more text than another.
+    const lengths = benefits.map((b) => b.text.length);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(90);
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThanOrEqual(8);
   });
 
   it('names a guide that exists for each one, and does not link it: one proof link per card', () => {
@@ -354,7 +361,7 @@ describe('landing page: the comparison', () => {
   // code: the line counts and the two files are on the Why page, which also
   // says the difference in lines is smaller across a whole app.
   it('says every card is finished alike, and leaves the line counts to the Why page', () => {
-    has('the tenth is as finished as the first');
+    has('The tenth card is as finished as the first');
     lacks('lines of code');
     expect(hrefs).toContain('/docs/why#when-it-pays-off');
     const why = guideMarkdown(getGuide('why')!);
@@ -476,10 +483,11 @@ describe('landing page: round 3', () => {
     for (const { revenue } of regionRows.slice(0, 3)) expect(revenue).toBeGreaterThan(0);
   });
 
-  it('leaves the six benefits to the cards: the hero does not list them', () => {
+  it('names what is handled once in the hero, in the lede, and leaves the detail to the cards', () => {
     const hero = html.slice(html.indexOf('lp-hero__copy'), html.indexOf('lp-hero__actions'));
+    const outsideLede = strip(hero.replace(/<p class="lede">[\s\S]*?<\/p>/, '')).toLowerCase();
     for (const word of ['formatting', 'colours', 'translations', 'time series', 'loading states']) {
-      expect(strip(hero).toLowerCase().includes(word), word).toBe(false);
+      expect(outsideLede.includes(word), word).toBe(false);
     }
   });
 

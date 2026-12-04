@@ -73,7 +73,9 @@ const pageScriptBytes = (html) => pageScripts(html).reduce((sum, file) => sum + 
 // every page. Splitting those out is the fix.
 // 640, not 460, while remarkable-ui ships as one file that statically imports
 // every react-day-picker locale (about 160 KB): any page with a chart loads it.
-const SCRIPT_BUDGET_KB = { text: 155, charts: 640 };
+// 160, not 155, since the header carries Embeddable's logo inline (3 KB gzipped
+// of SVG paths, on every page).
+const SCRIPT_BUDGET_KB = { text: 160, charts: 640 };
 
 // Only for ssrLoadModule, which runs node_modules as they are: the client's
 // dependency optimiser has nothing to do here, so it does not run.
