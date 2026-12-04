@@ -154,6 +154,8 @@ export const Layout = ({ route, children }: { route: string; children: ReactNode
           <a href="/docs/components">Components</a>
           <a href="/examples">Examples</a>
           <a href="/llms.txt">llms.txt</a>
+          <a href={BRAND.repository}>GitHub</a>
+          <a href={BRAND.npm}>npm</a>
         </nav>
       </div>
     </footer>

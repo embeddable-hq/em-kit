@@ -1907,6 +1907,20 @@ export const chartEntries: ChartEntry[] = entryDefs.map((def) => ({
 
 export const chartGroups = ['KPIs', 'Bars', 'Stacked', 'Lines', 'Pies', 'Funnels', 'Scatter', 'Tables', 'Controls'] as const;
 
+/**
+ * The component count as the components page groups it: the charts, KPIs and
+ * tables, then the controls. One wording for llms.txt, the Markdown home page
+ * and the comparison page; the README states it too (tests/maker.test.tsx).
+ */
+export const countWords = () => {
+  const controls = chartEntries.filter((e) => e.group === 'Controls').length;
+  return `${chartEntries.length} finished components (${chartEntries.length - controls} charts, KPIs and tables, and ${controls} controls)`;
+};
+
+/** What the components are, by group, in plain words. */
+export const KINDS_WORDS =
+  'bars, stacked bars, lines, pies, a funnel, scatter, KPIs and tables, plus date range pickers, selects, field pickers and filter builders';
+
 export const getEntry = (id: string) => chartEntries.find((e) => e.id === id);
 
 // Translation id for a chart's title: the entry's, or its preset's.

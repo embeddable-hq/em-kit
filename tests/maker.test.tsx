@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Layout } from '../site/components/Layout';
-import { BRAND, makerLink, platformMarkdown } from '../site/config';
+import { chartEntries, countWords } from '../site/catalog/registry';
+import { BRAND, makerLink, platformMarkdown, sourceMarkdown } from '../site/config';
 import { getGuide, guideMarkdown } from '../site/content/guides';
 import { llmsFullTxt, llmsTxt } from '../site/content/llms';
 import { pageForPath } from '../site/content/pages';
@@ -73,5 +74,49 @@ describe('the way in to Embeddable', () => {
       expect(text).toContain(BRAND.relation);
       expect(text.match(/Remarkable Pro/g)).toHaveLength(1);
     }
+  });
+});
+
+// Where a reader or a model finds the source, the package and the count: one
+// wording each, from site/config.ts and site/catalog/registry.tsx.
+describe('open source, the links and the count', () => {
+  it('counts as the components page groups it, and the parts add up', () => {
+    const [, total, cards, controls] = countWords().match(/^(\d+) finished components \((\d+) charts, KPIs and tables, and (\d+) controls\)$/)!;
+    expect(Number(total)).toBe(chartEntries.length);
+    expect(Number(controls)).toBe(chartEntries.filter((e) => e.group === 'Controls').length);
+    expect(Number(cards) + Number(controls)).toBe(chartEntries.length);
+  });
+
+  it('llms.txt, the Markdown home page and the README say open source (MIT), the count, and link GitHub and npm', () => {
+    const summary = llmsTxt().split('\n')[2]!;
+    const home = pageForPath('/')!.markdown();
+    const readme = read('README.md');
+    for (const text of [summary, home, readme]) {
+      expect(text).toContain('open-source (MIT)');
+      expect(text).toContain(countWords());
+      expect(text).toContain(sourceMarkdown);
+    }
+    expect(BRAND.repository).toBe('https://github.com/embeddable-hq/em-kit');
+    expect(BRAND.npm).toBe(`https://www.npmjs.com/package/${BRAND.packageName}`);
+    expect(llmsTxt()).toContain('/docs/compare.md');
+  });
+
+  it('the footer links GitHub and npm', () => {
+    const links = [...layout().querySelectorAll('footer nav a')].map((a) => [a.textContent, a.getAttribute('href')]);
+    expect(links).toEqual(expect.arrayContaining([['GitHub', BRAND.repository], ['npm', BRAND.npm]]));
+  });
+
+  it('package.json says the same, with the repository the site links', () => {
+    const pkg = JSON.parse(read('package.json'));
+    expect(pkg.description).toContain('open-source (MIT)');
+    expect(pkg.repository.url).toBe(`git+${BRAND.repository}.git`);
+    expect(pkg.bugs).toBe(`${BRAND.repository}/issues`);
+  });
+
+  it('the comparison page sources every fact about another library with a link', () => {
+    const compare = guideMarkdown(getGuide('compare')!);
+    const facts = compare.split('\n').filter((line) => line.startsWith('- ') && !line.startsWith('- **Choose it**') && !line.startsWith(`- ${BRAND.name} `));
+    expect(facts.length).toBeGreaterThanOrEqual(10);
+    for (const line of facts) expect(line, line).toMatch(/\]\(https:\/\/[^)]+\)/);
   });
 });

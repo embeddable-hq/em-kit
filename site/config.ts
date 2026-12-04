@@ -16,6 +16,10 @@ export const BRAND = {
     'EmKit is Embeddable’s chart components as a standalone React library: you bring the data. Inside Embeddable the same components are called Remarkable Pro.',
   // The way in to the platform, for teams that need what EmKit leaves out.
   platform: 'Embeddable adds the data layer, multi-tenant security and self-serve dashboards for your customers.',
+  // Where the source and the package live. The footer, llms.txt, the Markdown
+  // home page, the README and package.json link both.
+  repository: 'https://github.com/embeddable-hq/em-kit',
+  npm: 'https://www.npmjs.com/package/em-kit',
 };
 
 // Tracking as embeddable.com does it (public-website repo, src/lib/analytics.ts):
@@ -38,3 +42,6 @@ export const gtmEventFor = (href?: string) => (href?.startsWith(BRAND.maker.url)
 /** The maker as a Markdown link, and the platform sentence with the maker linked. */
 export const makerLink = `[${BRAND.maker.name}](${BRAND.maker.url})`;
 export const platformMarkdown = BRAND.platform.replace(BRAND.maker.name, makerLink);
+
+/** Where the source and the package are, as one Markdown sentence. */
+export const sourceMarkdown = `The code is on [GitHub](${BRAND.repository}) and the package on [npm](${BRAND.npm}).`;
