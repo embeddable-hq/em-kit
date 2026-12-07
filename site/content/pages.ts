@@ -1,6 +1,6 @@
-import { chartEntries, getVariant } from '../catalog/registry';
+import { chartEntries, countWords, getVariant, KINDS_WORDS } from '../catalog/registry';
 import { installMarkdown } from '../components/InstallCommand';
-import { BRAND, platformMarkdown } from '../config';
+import { BRAND, platformMarkdown, sourceMarkdown } from '../config';
 import { chatSource, dashboardSource } from './exampleSources';
 import { componentPageMarkdown, componentsIndexMarkdown, PEER_NOTE } from './components';
 import { guideAliases, guideMarkdown, guides } from './guides';
@@ -23,7 +23,8 @@ const landingMarkdown = () =>
   [
     `# ${BRAND.name}`,
     `> ${BRAND.tagline}`,
-    `${BRAND.name} is ${chartEntries.length} finished React chart components: bars, lines, pies, funnels, scatter, KPIs and tables. Describe your data once (dimensions and measures) and each component handles formatting, colours, time series, loading, empty and error states, export and translations. Install \`${BRAND.packageName}\`; ${PEER_NOTE.split(';')[0]}.`,
+    `${BRAND.name} is an open-source (MIT) React library of ${countWords()}: ${KINDS_WORDS}. Describe your data once (dimensions and measures) and each chart, KPI and table handles formatting, colours, time series, loading, empty and error states, export and translations. Install \`${BRAND.packageName}\`; ${PEER_NOTE.split(';')[0]}.`,
+    sourceMarkdown,
     '## Install',
     installMarkdown(),
     '## Start here',
@@ -31,6 +32,7 @@ const landingMarkdown = () =>
       `- [Quick start](/docs/quick-start.md): the first chart on screen`,
       `- [Components](/docs/components.md): every component, grouped by type`,
       `- [Why ${BRAND.name}](/docs/why.md): what it adds over a chart library`,
+      `- [How ${BRAND.name} compares](/docs/compare.md): against Recharts, Chart.js, ECharts, Nivo and Tremor`,
       `- [Documentation index](/llms.txt): every page, one line each`,
       `- [All documentation in one file](/llms-full.txt)`,
     ].join('\n'),

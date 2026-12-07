@@ -127,6 +127,7 @@ describe('guide structure', () => {
     expect(guides.filter((g) => g.section === 'Getting started').map((g) => g.slug)).toEqual([
       'quick-start',
       'why',
+      'compare',
       'troubleshooting',
     ]);
     expect(guides.filter((g) => g.section === 'Guides').map((g) => g.slug)).toEqual([
