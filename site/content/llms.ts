@@ -5,6 +5,8 @@ import { PEER_NOTE } from './components';
 import { docsNav } from './nav';
 import { markdownPath, sitePages, type SitePage } from './pages';
 import { BUILD_RULES, BUILD_TOOLKIT } from './guides';
+// The theme tokens page's tables: the module hands the list to the guides.
+import '../generated/tokens';
 import { SKILL_NAME, SKILL_PATH } from './skill';
 
 // llms.txt (llmstxt.org), llms-full.txt, robots.txt and sitemap.xml, all

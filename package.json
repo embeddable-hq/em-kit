@@ -51,7 +51,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "sync": "node scripts/sync.mjs && node scripts/exports.mjs && node scripts/props.mjs",
+    "sync": "node scripts/sync.mjs && node scripts/exports.mjs && node scripts/props.mjs && node scripts/tokens.mjs",
     "exports": "node scripts/exports.mjs",
     "types:check": "tsc --noEmit",
     "build": "rm -rf dist && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && rollup -c rollup.dts.config.mjs --silent && rm -rf dist/types",

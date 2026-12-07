@@ -1,4 +1,4 @@
-import { ThemeStyles } from './generated/theme/styles/styles.types';
+import type { ThemeStyles } from './generated/theme/styles/styles.types';
 
 // EmKit's own look, layered over the upstream theme: a white card with a
 // hairline border, a faint grid and rounder bars. The colours are upstream's

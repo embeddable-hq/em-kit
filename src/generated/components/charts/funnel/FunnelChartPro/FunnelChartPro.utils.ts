@@ -157,7 +157,10 @@ export const getFunnelChartProData = (
     return { labels: [], datasets: [{ data: [] }] };
   }
 
-  const palette = resolveFunnelPalette(props.startColor, props.endColor);
+  const palette = resolveFunnelPalette(
+    props.startColor,
+    props.endColor ?? theme.charts.backgroundColors?.[0],
+  );
   const gradientColors = getColorGradient(palette.start, palette.end, sections.length);
 
   const backgroundColor = sections.map(

@@ -34,17 +34,39 @@
   min-width: 0;
 }
 
+/* A short headline, its tags in the accent colour, then the lede with the pitch. */
 .lp-hero h1 {
-  font-size: clamp(2.1rem, 3.4vw, 2.9rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.1rem, 3.3vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
+.lp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--s-accent);
+  background: var(--s-accent-soft);
+}
+
 .lp-hero .lede {
-  font-size: 1.1rem;
-  line-height: 1.55;
-  max-width: 54ch;
+  font-size: clamp(1.2rem, 1.7vw, 1.4rem);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  max-width: 34ch;
+  text-wrap: pretty;
 }
 
 .lp-hero__actions {

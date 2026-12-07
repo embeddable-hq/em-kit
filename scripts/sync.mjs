@@ -316,6 +316,15 @@ const SOURCES = [
         to: '        formatter: getFunnelOptionsDatalabelsFormatter(options, formatValue),\n',
         why: 'section labels pass the formatter in (see above)',
       },
+      // The funnel's gradient ended on the first of the ten --em-sem-chart-color
+      // tokens whatever the theme's palette array said; every other chart
+      // colours from theme.charts.backgroundColors first.
+      {
+        file: 'components/charts/funnel/FunnelChartPro/FunnelChartPro.utils.ts',
+        from: '  const palette = resolveFunnelPalette(props.startColor, props.endColor);\n',
+        to: '  const palette = resolveFunnelPalette(\n    props.startColor,\n    props.endColor ?? theme.charts.backgroundColors?.[0],\n  );\n',
+        why: 'the gradient ends on the palette array’s first colour, as the other charts start from it; remove once remarkable-pro reads the palette',
+      },
       // Accessible names. The card's ⋮ menu button had none, and each chart
       // canvas is role="img" with none. The button is named after the card
       // ("Chart menu: Revenue by region", translated through the provider's

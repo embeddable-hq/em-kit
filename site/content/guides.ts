@@ -34,7 +34,7 @@ import signupsByWeekSource from '../examples/SignupsByWeek.tsx?raw';
 import signupsFiltersSource from '../examples/SignupsFilters.tsx?raw';
 import spanishChartsSource from '../examples/SpanishCharts.tsx?raw';
 import themeTypesSource from '../../src/generated/theme/theme.types.ts?raw';
-import { comparisonPeriodNames, dateRangePresetNames, semanticTokens, tokenCount } from './reference';
+import { comparisonPeriodNames, dateRangePresetNames, isChartColorToken, semanticTokens, ThemeToken, themeTokenRows, ThemeTokenKind, tokenCount } from './reference';
 import targetLineChartSource from '../examples/TargetLineChart.tsx?raw';
 import translatedChartSource from '../examples/TranslatedChart.tsx?raw';
 
@@ -50,6 +50,10 @@ import translatedChartSource from '../examples/TranslatedChart.tsx?raw';
 
 const pkg = BRAND.packageName;
 const url = BRAND.url;
+
+/** Theme tokens as a table: the name and the default it renders with. */
+export const tokenTable = (tokens: ThemeToken[]) =>
+  ['| Token | Default |', '|---|---|', ...tokens.map(([name, value]) => `| \`${name}\` | \`${value}\` |`)].join('\n');
 
 export type LiveBlockId =
   | 'install'
@@ -78,6 +82,8 @@ export type GuideBlock =
   | { code: string; lang?: CodeLang; file?: string; maxHeight?: number }
   /** A component rendered on the page. `md` stands in for it in Markdown: for a demo, one line on what it draws. */
   | { live: LiveBlockId; md: string }
+  /** The table of the theme tokens of one kind: a chunk of its own, loaded before the page renders. */
+  | { tokens: ThemeTokenKind }
   /**
    * A closed section of the page, for a path only some readers take (the
    * Next.js files on the quick start). Its summary is a heading in Markdown.
@@ -889,10 +895,10 @@ export const guides: Guide[] = [
     slug: 'theming',
     title: 'Theming',
     section: 'Guides',
-    description: 'Design tokens, dark mode, pinned colours and Chart.js options.',
+    description: 'The palette, design tokens, dark mode, pinned colours and Chart.js options.',
     blocks: [
       {
-        md: 'Styling runs on CSS variables that start with `--em-`, and you can override any of them in the provider’s `theme.styles`. The default look is an orange and blue palette on a white card with a hairline border. Semantic tokens, such as the background, the text and the ten chart colours, restyle every component, and component tokens adjust one.',
+        md: 'The provider’s `theme` sets the look in two parts. `charts.backgroundColors` is the palette: an array of any length, and the series take its colours in turn. `styles` overrides any of the CSS variables that start with `--em-`: semantic tokens, such as the background and the text, restyle every component, and component tokens adjust one.',
       },
       { code: sample(brandThemeSource), file: 'BrandCharts.tsx' },
       {
@@ -900,20 +906,21 @@ export const guides: Guide[] = [
       },
       { h2: 'The tokens', id: 'tokens' },
       {
-        md: `There are ${tokenCount} tokens, each a key of \`theme.styles\`, so your editor completes them, and \`defaultTheme.styles\` holds every default. The semantic tokens below restyle every component. The rest are component tokens, named for the component and the property they set, such as \`--em-card-border-radius\`.`,
+        md: `There are ${tokenCount} tokens, each a key of \`theme.styles\`, so your editor completes them, and [Theme tokens](/docs/theme-tokens) lists every one with its default. The semantic tokens below restyle every component. The rest are component tokens, named for the component and the property they set, such as \`--em-card-border-radius\`.`,
+      },
+      { md: tokenTable(semanticTokens.filter(([name]) => !isChartColorToken(name))) },
+      {
+        md: 'The ten `--em-sem-chart-color--N` tokens are the default palette, which `charts.backgroundColors` replaces, so set that instead. The heat map alone does not read the palette: its `--em-tablechart-heatmap-color` starts from the first default colour, so give it the palette’s first.',
       },
       {
-        md: ['| Semantic token | Default |', '|---|---|', ...semanticTokens.map(([name, value]) => `| \`${name}\` | \`${value}\` |`)].join('\n'),
-      },
-      {
-        md: 'There is no single brand colour token. The chart colours set the series, and a selected control, such as a chosen date range or the picked option in a list, takes `--em-sem-background--inverted` for its background and `--em-sem-text--inverted` for its text.',
+        md: 'There is no single brand colour token. The palette sets the series, and a selected control, such as a chosen date range or the picked option in a list, takes `--em-sem-background--inverted` for its background and `--em-sem-text--inverted` for its text.',
       },
       { h2: 'Dark mode', id: 'dark' },
       { md: 'A dark theme is a handful of semantic overrides.' },
       { code: sample(darkThemeSource), file: 'DarkModeCharts.tsx' },
       { h2: 'Pinned colours', id: 'pinned-colours' },
       {
-        md: 'Charts give each value a colour and keep it the same in every chart. To choose the colour yourself, map it in `theme.charts.backgroundColorMap`: the key is `dimensionName.value` for a dimension value, or the measure’s name.',
+        md: 'Charts give each value a colour from the palette and keep it the same in every chart. To choose the colour yourself, map it in `theme.charts.backgroundColorMap`: the key is `dimensionName.value` for a dimension value, or the measure’s name.',
       },
       { code: sample(pinnedColoursSource), file: 'PinnedColours.tsx' },
       { h2: 'Chart.js options', id: 'chart-options' },
@@ -921,6 +928,23 @@ export const guides: Guide[] = [
         md: `Each chart type takes Chart.js options under \`theme.charts\`, merged over the defaults. The keys are ${listOf(chartOptionKeys)}. This example turns animation off for readers who ask for reduced motion.`,
       },
       { code: sample(reducedMotionSource), file: 'StillCharts.tsx' },
+    ],
+  },
+  {
+    slug: 'theme-tokens',
+    title: 'Theme tokens',
+    section: 'Guides',
+    description: `Every one of the ${tokenCount} theme.styles tokens, with the default it renders with.`,
+    blocks: [
+      {
+        md: 'Every key of `theme.styles`, with the default it renders with, in three kinds. Core tokens are the raw scale (colours, spacing, type), semantic tokens restyle every component and component tokens adjust one, named for the component and the property. [Theming](/docs/theming) shows how to set them, and why the chart colours are a palette array instead.',
+      },
+      { h2: 'Core', id: 'core' },
+      { tokens: 'core' },
+      { h2: 'Semantic', id: 'semantic' },
+      { tokens: 'semantic' },
+      { h2: 'Component', id: 'component' },
+      { tokens: 'component' },
     ],
   },
   {
@@ -1252,6 +1276,7 @@ const blockMarkdown = (block: GuideBlock): string[] => {
   // A closed section is open in Markdown, under a heading of its own.
   if ('details' in block) return [`### ${block.details}`, ...block.blocks.flatMap(blockMarkdown)];
   if ('code' in block) return [fence(block.code, block.lang ?? 'tsx', block.file)];
+  if ('tokens' in block) return [tokenTable(themeTokenRows(block.tokens))];
   return [toMarkdownLinks(block.md)];
 };
 

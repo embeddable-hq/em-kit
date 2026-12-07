@@ -7,10 +7,11 @@ import { COPY_PAGE_LABEL, CopyButton } from '../components/CopyButton';
 import { DocsLayout, TocItem } from '../components/DocsLayout';
 import { InstallCommand } from '../components/InstallCommand';
 import { BRAND } from '../config';
-import { aiSchemaJson, comparisonRows, Guide, GuideBlock, guideMarkdown, headingId, LiveBlockId, markdownAnchor, providerNote } from '../content/guides';
+import { aiSchemaJson, comparisonRows, Guide, GuideBlock, guideMarkdown, headingId, LiveBlockId, markdownAnchor, providerNote, tokenTable } from '../content/guides';
+import { themeTokenRows, ThemeTokenKind } from '../content/reference';
 import { useDocumentTitle } from '../router';
 import { useCanvas } from '../settings';
-import { ChartBlockId, fullMarkdown, guideChartDemos, isChartBlock } from './guideChunks';
+import { ChartBlockId, fullMarkdown, guideChartDemos, isChartBlock, themeTokens } from './guideChunks';
 import { lightMarkdown } from './guideMarkdown';
 
 // An example from site/examples, running under the code that defines it. The
@@ -50,6 +51,14 @@ const Prose = ({ md }: { md: string }) => {
 const FullMarkdown = ({ md }: { md: string }) => {
   const Markdown = useChunk(fullMarkdown);
   return <Markdown>{md}</Markdown>;
+};
+
+// The theme tokens of one kind, as a table. A page opened on the tokens guide
+// has them before the first render (guideChunks.ts), as the static HTML does.
+const TokensTable = ({ kind }: { kind: ThemeTokenKind }) => {
+  const { value, failed } = useChunkWhenReady(themeTokens);
+  if (value) return <Prose md={tokenTable(themeTokenRows(kind))} />;
+  return <p role="status">{failed ? 'The tokens did not load. Reload the page to try again.' : 'Loading the tokens'}</p>;
 };
 
 const AiSchema = () => {
@@ -178,6 +187,7 @@ const Block = ({ block }: { block: GuideBlock }) => {
     const Live = live[block.live];
     return <Live />;
   }
+  if ('tokens' in block) return <TokensTable kind={block.tokens} />;
   if ('code' in block) {
     const lang = block.lang ?? 'tsx';
     return (

@@ -1,6 +1,7 @@
 import { type Chunk, chunk } from '../chunks';
 import type { Markdown } from '../components/Markdown';
 import { type Guide, type LiveBlockId, providerNote } from '../content/guides';
+import type { ThemeToken } from '../content/reference';
 import type { ChartDemos } from './guideChartDemos';
 import { lightMarkdown } from './guideMarkdown';
 
@@ -40,6 +41,11 @@ export const fullMarkdown = chunk<typeof Markdown>('components/Markdown.tsx', ()
   import('../components/Markdown').then((m) => m.Markdown),
 );
 
+/** Every theme token (883 rows): only the theme tokens page shows them. The module hands them to site/content/reference.ts. */
+export const themeTokens = chunk<ThemeToken[]>('generated/tokens.ts', () => import('../generated/tokens').then((m) => m.themeTokens));
+
+const showsTokens = (guide: Guide) => guide.blocks.some((block) => 'tokens' in block);
+
 /** The Markdown a guide's page draws: its note and its prose blocks (a live block's text is for its Markdown twin). */
 const prose = (guide: Guide) => [
   ...(providerNote(guide) ? [providerNote(guide)!] : []),
@@ -50,6 +56,6 @@ export const guideDrawsCharts = (guide: Guide) => guide.blocks.some((block) => '
 
 /** The chunks a guide's page needs: `now` before it renders, `later` alongside, shown when they arrive. */
 export const guideChunks = (guide: Guide): { now: Chunk<unknown>[]; later: Chunk<unknown>[] } => ({
-  now: prose(guide).some((md) => !lightMarkdown(md)) ? [fullMarkdown] : [],
+  now: [...(prose(guide).some((md) => !lightMarkdown(md)) ? [fullMarkdown] : []), ...(showsTokens(guide) ? [themeTokens] : [])],
   later: guideDrawsCharts(guide) ? [guideChartDemos] : [],
 });

@@ -1,14 +1,27 @@
 // Name decided 2026-11-17: EmKit, npm package em-kit, at emkit.embeddable.com.
 // "em" is the prefix of every theme variable (--em-*) and short for Embeddable.
+// Who makes it. Every page says so (header, hero tag and footer), and so do
+// llms.txt, the Markdown home page, the README and package.json.
+const maker = { name: 'Embeddable', url: 'https://embeddable.com' };
+// The hero: a short headline, its tags, then the sentence that says what every
+// component handles (the designer's review, 2 Dec 2026: the headline had too much
+// text; the owner's, 3 Dec 2026: open source belongs in the headline).
+const headline = 'Fully open source charting components';
+const tags = [`Built by ${maker.name}`, 'Robust', 'React', 'MIT licensed'];
+const lede = 'EmKit’s charts, KPIs and tables handle loading, empty and error states, formatting, themes and export.';
+
 export const BRAND = {
   name: 'EmKit',
   packageName: 'em-kit',
   // Where the site will be published: used for canonical links, llms.txt and the sitemap.
   url: 'https://emkit.embeddable.com',
-  tagline: 'Finished React chart components for teams that already have a data layer. A chart library draws the chart; EmKit, by Embeddable, ships the whole card.',
-  // Who makes it. Every page says so (header and footer), and so do llms.txt,
-  // the Markdown home page, the README and package.json.
-  maker: { name: 'Embeddable', url: 'https://embeddable.com' },
+  headline,
+  tags,
+  lede,
+  // The description in the head, llms.txt and the Markdown home page: the hero's
+  // headline and sentence, with the maker's tag folded into the first.
+  tagline: `${headline} by ${maker.name}. ${lede}`,
+  maker,
   // How EmKit relates to Embeddable and to Remarkable Pro, in one wording for
   // the Why page, llms.txt and the README. EmKit is the components on their
   // own; Remarkable Pro is their name inside Embeddable, and is only named there.

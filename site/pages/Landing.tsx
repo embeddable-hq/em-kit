@@ -32,11 +32,15 @@ export const Landing = () => {
     <div className="lp" {...contentTarget}>
       <section className="lp-hero container" aria-labelledby="lp-title">
         <div className="lp-hero__copy">
-          <span className="eyebrow">{total} components · MIT licensed</span>
-          <h1 id="lp-title">Finished React chart components for teams that already have a data layer.</h1>
-          <p className="lede">
-            A chart library draws the chart. {BRAND.name} ships the whole card. You bring the rows.
-          </p>
+          <h1 id="lp-title">{BRAND.headline}</h1>
+          <ul className="lp-tags" aria-label="In short">
+            {BRAND.tags.map((tag) => (
+              <li key={tag} className="lp-tag">
+                {tag}
+              </li>
+            ))}
+          </ul>
+          <p className="lede">{BRAND.lede}</p>
           <div className="lp-hero__actions">
             <a className="button button--primary" href="/docs/quick-start">
               Get started
@@ -77,10 +81,7 @@ export const Landing = () => {
       <section className="container lp-section" aria-labelledby="lp-done-title">
         <div className="lp-head">
           <h2 id="lp-done-title">Done for you in every component</h2>
-          <p>
-            Every card handles loading, errors, formatting, export and theming the same way, so nothing has to be
-            built or reviewed around it.
-          </p>
+          <p>Every card handles loading, errors, formatting, export and theming the same way.</p>
         </div>
         <ul className="lp-benefits">
           {benefits.map(({ title, text, proof, icon: Icon }) => {
@@ -108,7 +109,7 @@ export const Landing = () => {
         </h3>
         <LiveCard />
         <p className="lp-more">
-          Add another card and it has all of this too, so the tenth is as finished as the first.{' '}
+          The tenth card is as finished as the first.{' '}
           <a className="text-link" href="/docs/why#when-it-pays-off">
             When that pays off <IconArrowRight size={15} aria-hidden />
           </a>

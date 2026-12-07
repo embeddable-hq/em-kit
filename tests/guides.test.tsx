@@ -8,10 +8,14 @@ import { describe, expect, it } from 'vitest';
 import { BarChartStacked, ChartsProvider, defaultComparisonPeriodOptions, defaultDateRangeOptions, defaultTheme, dimension, measure, results } from '../src';
 import type { Dimension } from '../src';
 import { comparisonPeriodNames, dateRangePresetNames, semanticTokens, tokenCount } from '../site/content/reference';
+import { themeTokens } from '../site/generated/tokens';
+import { defaultStyles } from '../src/theme';
 import { getBarStackedChartProData, getLineChartProData, getThemeFormatter, useChartsTheme, useFillGaps } from '../src/build';
 import { installCommand, packageManagers } from '../site/components/InstallCommand';
 import { BRAND } from '../site/config';
-import { getGuide, Guide, GuideBlock, guideAliases, guideMarkdown, guides, headingId, markdownAnchor, providerNote } from '../site/content/guides';
+import { getGuide, Guide, GuideBlock, guideAliases, guideMarkdown, guides, headingId, markdownAnchor, providerNote, tokenTable } from '../site/content/guides';
+import { themeTokenRows } from '../site/content/reference';
+import { lightMarkdown } from '../site/pages/guideMarkdown';
 import { llmsFullTxt, llmsTxt } from '../site/content/llms';
 import { componentProps } from '../site/generated/props';
 import { getEntryBySlug } from '../site/content/routes';
@@ -138,6 +142,7 @@ describe('guide structure', () => {
       'tables',
       'controls',
       'theming',
+      'theme-tokens',
       'localisation',
       'card-menu',
       'accessibility',
@@ -489,6 +494,27 @@ describe('theming and the model guide', () => {
     for (const key of ['barChartDefaultPro', 'pieChartPro', 'funnelChartPro', 'lineChartComparisonDefaultPro']) expect(markdown).toContain(`\`${key}\``);
   });
 
+  it('sets the palette as an array, and no sample or table sets the ten chart-colour tokens', () => {
+    const brand = guideOf('theming').blocks.find((b): b is CodeBlock => 'code' in b && b.file === 'BrandCharts.tsx')!;
+    expect(brand.code).toContain('backgroundColors: [');
+    for (const { guide, block } of codeBlocks) expect(block.code, guide.slug).not.toContain('--em-sem-chart-color');
+    const markdown = guideMarkdown(guideOf('theming'));
+    expect(markdown.match(/--em-sem-chart-color--\d/g)).toBeNull();
+    expect(markdown).toContain('`charts.backgroundColors` replaces');
+    expect(markdown).toContain('[Theme tokens](/docs/theme-tokens.md)');
+  });
+
+  it('the theme tokens page lists every token once, with the default it renders with', () => {
+    const markdown = guideMarkdown(guideOf('theme-tokens'));
+    for (const [name, value] of themeTokens) expect(markdown).toContain(`| \`${name}\` | \`${value}\` |`);
+    expect(markdown.match(/^\| `--em-/gm)).toHaveLength(themeTokens.length);
+    expect(markdown).toContain('| `--em-sem-background` | `#ffffff` |');
+  });
+
+  it('draws the token tables without the Markdown parser, so the page loads only its own chunk', () => {
+    for (const kind of ['core', 'semantic', 'component'] as const) expect(lightMarkdown(tokenTable(themeTokenRows(kind))), kind).toBeDefined();
+  });
+
   it('tells the reader to install the Anthropic SDK above chartFor.ts', () => {
     const blocks = guideOf('charts-from-a-model').blocks;
     const install = blocks.findIndex((b) => 'code' in b && b.code === 'npm install @anthropic-ai/sdk');
@@ -537,7 +563,10 @@ describe('lists quoted from the library', () => {
     const styles = defaultTheme.styles as Record<string, string>;
     expect(dateRangePresetNames).toEqual(defaultDateRangeOptions.map((option) => option.value));
     expect(comparisonPeriodNames).toEqual(defaultComparisonPeriodOptions.map((option) => option.value));
-    expect(tokenCount).toBe(Object.keys(styles).length);
-    expect(Object.fromEntries(semanticTokens)).toEqual(Object.fromEntries(Object.entries(styles).filter(([name]) => name.startsWith('--em-sem-'))));
+    // The defaults a reader sees are the ones EmKit renders with: upstream's, under src/theme.ts.
+    const rendered: Record<string, string> = { ...styles, ...defaultStyles };
+    expect(tokenCount).toBe(Object.keys(rendered).length);
+    expect(Object.fromEntries(themeTokens)).toEqual(rendered);
+    expect(Object.fromEntries(semanticTokens)).toEqual(Object.fromEntries(Object.entries(rendered).filter(([name]) => name.startsWith('--em-sem-'))));
   });
 });

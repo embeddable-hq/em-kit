@@ -1,3 +1,4 @@
+import chroma from 'chroma-js';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -14,7 +15,7 @@ type Options = {
     tooltip: { callbacks: { label: (context: { raw: number }) => string } };
   };
 };
-const drawn: { data: { labels: string[]; datasets: { data: number[] }[] }; options: Options }[] = [];
+const drawn: { data: { labels: string[]; datasets: { data: number[]; backgroundColor?: string[] }[] }; options: Options }[] = [];
 vi.mock('react-chartjs-2', () => ({
   Chart: (props: (typeof drawn)[number]) => {
     drawn.push(props);
@@ -56,8 +57,19 @@ const labelsOf = (props: Partial<FunnelChartProps> & Pick<FunnelChartProps, 'cou
   return {
     labels: values.map((value, i) => options.plugins.datalabels.formatter(value, context(i))),
     tooltips: values.map((raw) => options.plugins.tooltip.callbacks.label({ raw })),
+    backgrounds: data.datasets[0]!.backgroundColor ?? [],
   };
 };
+
+describe('funnel colours', () => {
+  it('end the gradient on the first colour of theme.charts.backgroundColors, where the other charts start', () => {
+    const deals = measure({ name: 'deals', title: 'Deals' });
+    const { backgrounds } = labelsOf({ countMeasure: deals }, { charts: { backgroundColors: ['#0b6e99', '#23a6d5'] } });
+    expect(backgrounds).toHaveLength(2);
+    expect(chroma(backgrounds.at(-1)!).hex()).toBe('#0b6e99');
+    expect(chroma(backgrounds[0]!).hex()).not.toBe('#0b6e99');
+  });
+});
 
 describe('funnel value labels', () => {
   it('use the prefix and decimal places, like the tooltip', () => {

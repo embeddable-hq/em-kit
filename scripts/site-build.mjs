@@ -73,7 +73,9 @@ const pageScriptBytes = (html) => pageScripts(html).reduce((sum, file) => sum + 
 // every page. Splitting those out is the fix.
 // 640, not 460, while remarkable-ui ships as one file that statically imports
 // every react-day-picker locale (about 160 KB): any page with a chart loads it.
-const SCRIPT_BUDGET_KB = { text: 155, charts: 640 };
+// 160, not 155, since the header carries Embeddable's logo inline (3 KB gzipped
+// of SVG paths, on every page).
+const SCRIPT_BUDGET_KB = { text: 160, charts: 640 };
 
 // Only for ssrLoadModule, which runs node_modules as they are: the client's
 // dependency optimiser has nothing to do here, so it does not run.
@@ -321,7 +323,11 @@ try {
       }
       for (const key of onDemand) if (scripts.includes(manifest[key].file)) fail(`loads ${key} up front`);
       const kb = pageScriptBytes(html) / 1024;
-      const budget = SCRIPT_BUDGET_KB[pageDrawsCharts(path) ? 'charts' : 'text'];
+      // A reference page's table (the theme tokens, 883 rows) is a data chunk
+      // of its own, loaded on that page alone: it is the content, not code,
+      // so the page's budget is the kind's plus its data chunks.
+      const data = sources.filter((source) => source.startsWith('generated/')).reduce((sum, source) => sum + gzipSize(manifest[source].file) / 1024, 0);
+      const budget = SCRIPT_BUDGET_KB[pageDrawsCharts(path) ? 'charts' : 'text'] + data;
       if (kb > budget) fail(`loads ${kb.toFixed(0)} KB of gzipped JavaScript, over the ${budget} KB budget for a page ${pageDrawsCharts(path) ? 'with' : 'without'} charts`);
     }
     if (check && onDemand.length < 2) problems.push('xlsx and dom-to-image-more are no longer chunks of their own: every page now loads them');
