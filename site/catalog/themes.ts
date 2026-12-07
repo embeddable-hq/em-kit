@@ -12,13 +12,16 @@ export type ThemePreset = {
   dark?: boolean;
   // Single-hue shades, bright to deep, for stacked series in the hero dashboard.
   ramp: [string, string, string];
+  // The palette, theme.charts.backgroundColors: none for the library's own.
+  colors?: string[];
   styles: Record<string, string>;
 };
 
 export type ThemeId = 'default' | 'cool' | 'mono' | 'uluru';
 
-const palette = (colors: string[]) =>
-  Object.fromEntries(colors.map((c, i) => [`--em-sem-chart-color--${i + 1}`, c]));
+// The heat map does not read the palette: its colour token starts from the
+// first default chart colour, so a palette sets it to its own first colour.
+const heatMap = (colors: string[]) => ({ '--em-tablechart-heatmap-color': colors[0]! });
 
 // The four colour themes are those of the "Style your charts" panel on
 // embeddable.com: Default, Cool, Mono and Uluru. Default, Cool and Mono are a
@@ -26,6 +29,9 @@ const palette = (colors: string[]) =>
 // palette; their six to ten here are deeper or lighter versions of those).
 // Uluru is a dark theme there, so it is one here: its values are the ones
 // that panel sets, all ten colours included.
+const cool = ['#5f68d9', '#789be1', '#5e66cf', '#2891cd', '#6473d2', '#424998', '#546c9e', '#a7acea', '#1c6690', '#b5c8ef'];
+const mono = ['#6c6c6c', '#a0a0a0', '#787878', '#9b9b9b', '#b4b4b4', '#4a4a4a', '#c8c8c8', '#5a5a5a', '#8c8c8c', '#d7d7d7'];
+const uluru = ['#f67257', '#f5cd92', '#fab1a3', '#fae4c3', '#a04a39', '#9f855f', '#fcf0de', '#f89581', '#9c4837', '#6e5c42'];
 export const themePresets: ThemePreset[] = [
   {
     // The package's own look (src/theme.ts) and upstream's colours, with no
@@ -43,7 +49,8 @@ export const themePresets: ThemePreset[] = [
     swatches: ['#5f68d9', '#789be1', '#5e66cf', '#2891cd'],
     canvas: '#ffffff',
     ramp: ['#a7acea', '#5f68d9', '#343b8f'],
-    styles: palette(['#5f68d9', '#789be1', '#5e66cf', '#2891cd', '#6473d2', '#424998', '#546c9e', '#a7acea', '#1c6690', '#b5c8ef']),
+    colors: cool,
+    styles: heatMap(cool),
   },
   {
     id: 'mono',
@@ -51,7 +58,8 @@ export const themePresets: ThemePreset[] = [
     swatches: ['#6c6c6c', '#a0a0a0', '#787878', '#9b9b9b'],
     canvas: '#ffffff',
     ramp: ['#b4b4b4', '#6c6c6c', '#2e2e2e'],
-    styles: palette(['#6c6c6c', '#a0a0a0', '#787878', '#9b9b9b', '#b4b4b4', '#4a4a4a', '#c8c8c8', '#5a5a5a', '#8c8c8c', '#d7d7d7']),
+    colors: mono,
+    styles: heatMap(mono),
   },
   {
     id: 'uluru',
@@ -60,8 +68,9 @@ export const themePresets: ThemePreset[] = [
     canvas: '#17191c',
     dark: true,
     ramp: ['#fab1a3', '#f67257', '#a04a39'],
+    colors: uluru,
     styles: {
-      ...palette(['#f67257', '#f5cd92', '#fab1a3', '#fae4c3', '#a04a39', '#9f855f', '#fcf0de', '#f89581', '#9c4837', '#6e5c42']),
+      ...heatMap(uluru),
       '--em-sem-background': '#030508',
       '--em-sem-background--inverted': '#ffffff',
       '--em-sem-background--light': '#17191c',
@@ -124,6 +133,7 @@ export const buildTheme = (themeId: ThemeId, languageId: LanguageId): ThemeOverr
   const language = languages.find((l) => l.id === languageId) ?? languages[0]!;
   return {
     styles: preset.styles,
+    ...(preset.colors && { charts: { backgroundColors: preset.colors } }),
     i18n: { language: language.id, translations: contentTranslations },
     formatter: { locale: language.locale },
   } as ThemeOverride;

@@ -757,9 +757,14 @@ const printCode = ({ entry, ds, settings, rawProps, sources, wiring, runtime }: 
   // ---- Theme: nothing for the look the site opens with or the library's own.
   // A language adds its strings, declared on their own so they sit shallow.
   const preset = getThemePreset(settings.themeId);
-  const styles = preset.id === 'default' || preset.id === DEFAULT_THEME_ID ? {} : preset.styles;
+  const themed = preset.id !== 'default' && preset.id !== DEFAULT_THEME_ID;
+  const styles = themed ? preset.styles : {};
   const theme: string[] = [];
   const stringsPart: CodePart[] = [];
+  if (themed && preset.colors) {
+    const colors = `{ backgroundColors: [${preset.colors.map(quote).join(', ')}] }`;
+    theme.push(...`  charts: ${formatExpression(colors, 2, 10, 1)},`.split('\n'));
+  }
   if (Object.keys(styles).length) {
     theme.push('  styles: {', ...Object.entries(styles).map(([k, v]) => `    ${quote(k)}: ${quote(v)},`), '  },');
   }

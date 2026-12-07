@@ -6,7 +6,7 @@ import { BRAND } from './config';
 import { getGuide } from './content/guides';
 import { getEntryBySlug } from './content/routes';
 import type { ExampleId } from './pages/Examples';
-import { fullMarkdown, guideChartDemos, guideChunks } from './pages/guideChunks';
+import { fullMarkdown, guideChartDemos, guideChunks, themeTokens } from './pages/guideChunks';
 import { useDocumentTitle } from './router';
 
 // What every page loads is the app's frame: the header, the sidebar, search,
@@ -182,7 +182,7 @@ export const preparePage = (route: string) => {
 
 /** Every chunk a page can need, for rendering outside the browser (the static build and the tests). */
 export const loadAllPages = () =>
-  Promise.all([...lazyPages.map((page) => page.chunk), siteCharts, guideChartDemos, fullMarkdown].map((c) => c.preload()));
+  Promise.all([...lazyPages.map((page) => page.chunk), siteCharts, guideChartDemos, fullMarkdown, themeTokens].map((c) => c.preload()));
 
 /** The module a route's page lives in, as the build manifest names it. */
 export const pageSource = (route: string) => lazyPageOf(pageFor(route))?.chunk.source;

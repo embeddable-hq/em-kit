@@ -32,6 +32,7 @@ export const HeroShowcase = () => {
     return {
       ...base,
       charts: {
+        ...base.charts,
         backgroundColorMap: { dimensionValue },
         barChartStackedPro: {
           options: {

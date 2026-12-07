@@ -80,7 +80,9 @@ describe('what each page loads', () => {
     expect(textGuides.map((g) => g.slug)).toEqual(expect.arrayContaining(['why', 'troubleshooting']));
     for (const guide of textGuides) {
       expect(pageDrawsCharts(`/docs/${guide.slug}`), guide.slug).toBe(false);
-      expect(pageSources(`/docs/${guide.slug}`), guide.slug).toEqual(['pages/DocPage.tsx']);
+      // The theme tokens page also loads its token list, a chunk of its own.
+      const own = guide.blocks.some((block) => 'tokens' in block) ? ['generated/tokens.ts'] : [];
+      expect(pageSources(`/docs/${guide.slug}`), guide.slug).toEqual(['pages/DocPage.tsx', ...own]);
     }
   });
 

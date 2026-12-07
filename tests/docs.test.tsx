@@ -12,6 +12,8 @@ import { searchDocs, searchIndex } from '../site/search';
 import { ComponentDocPage } from '../site/pages/ComponentDocPage';
 import { DocPage } from '../site/pages/DocPage';
 import { SiteSettingsProvider } from '../site/state';
+// The theme tokens page's tables come from a chunk of their own.
+import '../site/generated/tokens';
 
 // The docs site is generated from the registry, the generated props and the
 // guide data. These keep every page renderable and every page reachable.
