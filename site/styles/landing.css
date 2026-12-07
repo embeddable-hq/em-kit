@@ -34,12 +34,31 @@
   min-width: 0;
 }
 
-/* A short headline at about half the old size; the lede under it carries the pitch. */
+/* A short headline, its tags in the accent colour, then the lede with the pitch. */
 .lp-hero h1 {
-  font-size: clamp(1.6rem, 2.3vw, 1.85rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.1rem, 3.3vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+}
+
+.lp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--s-accent);
+  background: var(--s-accent-soft);
 }
 
 .lp-hero .lede {

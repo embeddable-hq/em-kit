@@ -32,8 +32,14 @@ export const Landing = () => {
     <div className="lp" {...contentTarget}>
       <section className="lp-hero container" aria-labelledby="lp-title">
         <div className="lp-hero__copy">
-          <span className="eyebrow">{total} components · MIT licensed</span>
           <h1 id="lp-title">{BRAND.headline}</h1>
+          <ul className="lp-tags" aria-label="In short">
+            {BRAND.tags.map((tag) => (
+              <li key={tag} className="lp-tag">
+                {tag}
+              </li>
+            ))}
+          </ul>
           <p className="lede">{BRAND.lede}</p>
           <div className="lp-hero__actions">
             <a className="button button--primary" href="/docs/quick-start">

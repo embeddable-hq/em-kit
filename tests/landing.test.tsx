@@ -73,13 +73,23 @@ describe('landing page: the pitch', () => {
     expect(h1[0]).toBe(BRAND.headline);
     expect(h1[0]!.split(' ').length).toBeLessThanOrEqual(6);
     expect(h1[0]).toMatch(/chart/i);
-    expect(h1[0]).toMatch(/React/);
+    expect(h1[0]).toMatch(/open source/i);
   });
 
-  it('says who makes it and what every component handles in the sentence under the headline', () => {
+  it('tags the headline with who builds it and what it runs on', () => {
+    const tags = [...html.matchAll(/<li class="lp-tag">([\s\S]*?)<\/li>/g)].map((m) => strip(m[1]!).trim());
+    expect(tags).toEqual(BRAND.tags);
+    expect(tags).toHaveLength(4);
+    expect(tags).toContain(`Built by ${BRAND.maker.name}`);
+    expect(tags).toContain('React');
+    expect(tags).toContain('MIT licensed');
+    for (const tag of tags) expect(tag.split(' ').length).toBeLessThanOrEqual(3);
+  });
+
+  it('says what every component handles in the sentence under the tags', () => {
     const lede = strip(html.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1] ?? '');
     expect(lede).toBe(BRAND.lede);
-    expect(lede).toContain(`${BRAND.name}, by ${BRAND.maker.name}`);
+    expect(lede).toContain(BRAND.name);
     for (const part of ['loading', 'error', 'formatting', 'export']) expect(lede).toContain(part);
   });
 
