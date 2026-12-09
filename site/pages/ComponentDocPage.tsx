@@ -251,7 +251,7 @@ const TypesTable = ({ entry }: { entry: ChartEntry }) => {
 // setup in full, so it stands on its own (site/STANDARDS.md, settled conflicts).
 const UsageSetup = ({ entry }: { entry: ChartEntry }) => (
   <p className="usage-setup">
-    Install with <code>{installCommand('npm')}</code>.{' '}
+    Install with <code data-package-manager="npm">{installCommand('npm')}</code>.{' '}
     <InlineCode>{entry.group === 'Controls' ? CONTROL_SETUP_LINE : USAGE_SETUP_LINE}</InlineCode>{' '}
     <a href={USAGE_SETUP_PATH}>Quick start</a>.
   </p>

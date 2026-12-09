@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BRAND, TRACKING } from './config';
+import { AMPLITUDE, BRAND, TRACKING } from './config';
 import { getVariant } from './catalog/registry';
 import { markdownPath, sitePages } from './content/pages';
 import { getEntryBySlug } from './content/routes';
@@ -69,12 +69,108 @@ export const headFor = (path: string, origin: string = BRAND.url): Head => {
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Amplitude loads as on embeddable.com (public-website repo,
+// src/components/Analytics/Analytics.tsx): after the first contentful paint
+// (at once without paint timing, after 5 s in a tab that never paints),
+// without waiting for the banner, with the same init. Two differences, both
+// for a docs site: page views follow the path only, so a link to a section of
+// the same page is not a second view, and a plugin puts page_path on every
+// event. A failed load clears the key, so nothing waits for it. The project
+// loader registers session replay at a sample rate of 0, and capture is off
+// in both projects' settings (9 Dec 2026), so nothing is recorded.
+// The click and copy listeners register at once and load nothing: an event is
+// sent only where Amplitude is in the page. A click on a link may leave the
+// page, so it goes as a beacon, which the browser finishes. An SVG <a> has an
+// object for href, and is not one of these links.
+//
 // The CMP loader finds its ruleset on the script with id "usercentrics-cmp".
 // GTM loads once, on the first UC_CONSENT (sent at start-up too, all denied,
 // for a visitor who has not answered); Consent Mode holds its tags until then.
-const trackingScript = `<script>
+//
+// A function, so the browser's bundle, which never calls it, leaves the script out.
+const trackingScript = () => `<script>
 (function () {
-  if (location.hostname !== ${JSON.stringify(TRACKING.host)}) return;
+  var host = location.hostname;
+  var live = host === ${JSON.stringify(TRACKING.host)};
+  var preview = host.slice(-${AMPLITUDE.previewHostSuffix.length}) === ${JSON.stringify(AMPLITUDE.previewHostSuffix)};
+  window.__embAmplitudeKey = live ? ${JSON.stringify(AMPLITUDE.apiKey)} : preview ? ${JSON.stringify(AMPLITUDE.devApiKey)} : '';
+
+  function afterFirstPaint(fn) {
+    var done = false, timer = null;
+    function go() { if (done) return; done = true; if (timer) clearTimeout(timer); fn(); }
+    function isFcp(e) { return e.name === 'first-contentful-paint'; }
+    try {
+      if (performance.getEntriesByType('paint').some(isFcp)) return go();
+      if (!window.PerformanceObserver || (PerformanceObserver.supportedEntryTypes || []).indexOf('paint') === -1) return go();
+      var po = new PerformanceObserver(function (list) {
+        if (list.getEntries().some(isFcp)) { po.disconnect(); go(); }
+      });
+      po.observe({ type: 'paint', buffered: true });
+      timer = setTimeout(go, 5000);
+    } catch (e) { go(); }
+  }
+
+  if (window.__embAmplitudeKey) afterFirstPaint(function () {
+    var key = window.__embAmplitudeKey;
+    var script = document.createElement('script');
+    script.src = ${JSON.stringify(AMPLITUDE.scriptBase)} + key + '.js';
+    script.onload = function () {
+      window.amplitude.add({
+        name: 'emkit-page-path',
+        type: 'enrichment',
+        execute: function (event) {
+          event.event_properties = Object.assign({ page_path: location.pathname }, event.event_properties);
+          return Promise.resolve(event);
+        }
+      });
+      window.amplitude.init(key, {
+        serverZone: 'EU',
+        fetchRemoteConfig: true,
+        autocapture: {
+          attribution: true,
+          pageViews: { eventType: 'Page Viewed', trackHistoryChanges: 'pathOnly' },
+          sessions: false,
+          formInteractions: false,
+          fileDownloads: false,
+          elementInteractions: false
+        }
+      });
+      window.dispatchEvent(new Event(${JSON.stringify(AMPLITUDE.readyEvent)}));
+    };
+    script.onerror = function () { window.__embAmplitudeKey = ''; };
+    document.head.appendChild(script);
+  });
+
+  function track(name, props, leaving) {
+    var amplitude = window.amplitude;
+    if (!amplitude || !amplitude.track) return;
+    try {
+      if (leaving) amplitude.setTransport('beacon');
+      amplitude.track(name, props);
+      amplitude.flush();
+    } catch (e) {}
+  }
+  function installCopied(event) {
+    var panel = event.target && event.target.closest && event.target.closest('[data-package-manager]');
+    if (panel) track(${JSON.stringify(AMPLITUDE.events.installCopied)}, { package_manager: panel.getAttribute('data-package-manager') });
+  }
+  document.addEventListener('copy', installCopied);
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (target.closest('[data-package-manager] button')) return installCopied(event);
+    var a = target.closest('a[href]');
+    if (!a || typeof a.href !== 'string') return;
+    if (a.getAttribute('data-gtm-event') === ${JSON.stringify(TRACKING.outboundEvent)}) {
+      track(${JSON.stringify(AMPLITUDE.events.toEmbeddable)}, { link_text: (a.innerText || '').trim() || a.getAttribute('aria-label') || undefined, href: a.href }, true);
+    } else if (a.href.indexOf(${JSON.stringify(BRAND.repository)}) === 0) {
+      track(${JSON.stringify(AMPLITUDE.events.outbound)}, { destination: 'github', href: a.href }, true);
+    } else if (a.href.indexOf(${JSON.stringify(BRAND.npm)}) === 0) {
+      track(${JSON.stringify(AMPLITUDE.events.outbound)}, { destination: 'npm', href: a.href }, true);
+    }
+  }, true);
+
+  if (!live) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { dataLayer.push(arguments); };
   gtag('consent', 'default', { ad_user_data: 'denied', ad_personalization: 'denied', ad_storage: 'denied', analytics_storage: 'denied' });
@@ -112,7 +208,7 @@ export const headTags = (head: Head) =>
     `<meta property="og:image:height" content="${OG_IMAGE.height}" />`,
     `<meta property="og:image:alt" content="${escapeHtml(OG_IMAGE.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    trackingScript,
+    trackingScript(),
   ]
     .filter(Boolean)
     .join('\n    ');

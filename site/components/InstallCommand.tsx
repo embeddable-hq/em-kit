@@ -84,6 +84,8 @@ export const InstallCommand = ({ pkg = BRAND.packageName }: { pkg?: string }) =>
           aria-labelledby={`${id}-tab-${m}`}
           hidden={manager !== m}
           className="install-command__panel"
+          // What the tracking script (site/head.ts) reports as package_manager.
+          data-package-manager={m}
         >
           <CodeBlock code={installCommand(m, pkg)} label="bash" compact plain />
         </div>

@@ -49,6 +49,29 @@ export const TRACKING = {
   outboundEvent: 'emkit_to_embeddable',
 };
 
+// Amplitude, with embeddable.com's keys and loader (public-website repo,
+// src/lib/analytics.ts), so an EmKit visit lands in the same project as
+// embeddable.com and the product. Both are browser keys: they ship in the page
+// by design. The browser picks the project: TRACKING.host reports to
+// production, a Vercel preview to embeddable-dev, and any other host loads no
+// Amplitude. It does not wait for the banner (embeddable.com's D9); GTM does.
+export const AMPLITUDE = {
+  apiKey: 'b2d53a5c210f08b1de5a2ce1490ed82',
+  devApiKey: '4ee325c5f6f7666d39c65c52b6d179bf',
+  previewHostSuffix: '.vercel.app',
+  scriptBase: 'https://cdn.eu.amplitude.com/script/',
+  readyEvent: 'emb:amplitude-ready',
+  // Besides autocapture's Page Viewed. Every event carries page_path.
+  events: {
+    // A link that carries TRACKING.outboundEvent: link_text, href.
+    toEmbeddable: 'emkit_to_embeddable_clicked',
+    // An install command copied, by its button or from a selection: package_manager.
+    installCopied: 'emkit_install_copied',
+    // A link to BRAND.repository or BRAND.npm: destination (github or npm), href.
+    outbound: 'emkit_outbound_clicked',
+  },
+};
+
 /** A link's data-gtm-event: set on links to the maker only. */
 export const gtmEventFor = (href?: string) => (href?.startsWith(BRAND.maker.url) ? TRACKING.outboundEvent : undefined);
 
