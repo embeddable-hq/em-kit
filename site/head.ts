@@ -81,7 +81,8 @@ const escapeHtml = (text: string) =>
 // The click and copy listeners register at once and load nothing: an event is
 // sent only where Amplitude is in the page. A click on a link may leave the
 // page, so it goes as a beacon, which the browser finishes. An SVG <a> has an
-// object for href, and is not one of these links.
+// object for href, and is not one of these links. A copy with nothing selected
+// copies nothing, and is not counted.
 //
 // The CMP loader finds its ruleset on the script with id "usercentrics-cmp".
 // GTM loads once, on the first UC_CONSENT (sent at start-up too, all denied,
@@ -154,7 +155,7 @@ const trackingScript = () => `<script>
     var panel = event.target && event.target.closest && event.target.closest('[data-package-manager]');
     if (panel) track(${JSON.stringify(AMPLITUDE.events.installCopied)}, { package_manager: panel.getAttribute('data-package-manager') });
   }
-  document.addEventListener('copy', installCopied);
+  document.addEventListener('copy', function (event) { if (String(window.getSelection())) installCopied(event); });
   document.addEventListener('click', function (event) {
     var target = event.target;
     if (!target || !target.closest) return;
