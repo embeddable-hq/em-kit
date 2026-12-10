@@ -12,9 +12,8 @@ import { playgroundFrame } from '../catalog/sizes';
 import { chartEntries, ChartEntry, DataState, getVariant } from '../catalog/registry';
 import { flatNav, NavLink } from '../content/nav';
 import { componentFieldOptions, componentProps, FieldDoc, FieldOptionDoc, PropDoc } from '../generated/props';
-import { BRAND } from '../config';
 import { dataStates } from '../content/components';
-import { navigate, useDocumentTitle } from '../router';
+import { navigate } from '../router';
 import { componentPath, playgroundPath } from '../content/routes';
 import { useCanvas, useSiteSettings } from '../state';
 
@@ -633,7 +632,6 @@ const neighbours = (entry: ChartEntry): { prev?: NavLink; next?: NavLink } => {
 
 export const ChartPage = ({ entry, variantId }: { entry: ChartEntry; variantId?: string }) => {
   const variant = getVariant(entry, variantId);
-  useDocumentTitle(`${variant?.name ?? entry.name} playground`, BRAND.name);
   const { prev, next } = neighbours(entry);
 
   return (

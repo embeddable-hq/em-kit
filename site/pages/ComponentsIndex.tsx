@@ -5,10 +5,8 @@ import { COPY_PAGE_LABEL, CopyButton } from '../components/CopyButton';
 import { DocsLayout } from '../components/DocsLayout';
 import { ChartContextBar } from '../components/Switchers';
 import { chartEntries, chartGroups, ChartEntry } from '../catalog/registry';
-import { BRAND } from '../config';
 import { codeSettings, componentExamples, componentsIndexMarkdown, exampleCode } from '../content/components';
 import { componentPath, playgroundPath } from '../content/routes';
-import { useDocumentTitle } from '../router';
 import { useSiteSettings } from '../state';
 import { ChartPreview, isWidePreview } from '../components/ChartPreview';
 
@@ -244,7 +242,6 @@ const GroupNav = ({ route }: { route: string }) => {
 };
 
 export const ComponentsIndex = ({ route }: { route: string }) => {
-  useDocumentTitle('Components', BRAND.name);
   const columns = useColumns();
   return (
     <DocsLayout route={route} toc={[]}>

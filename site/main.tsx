@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App, loadPage, preparePage } from './App';
+import { App, loadPage, preparePage, titleFor } from './App';
 import { initialRoute, useRoute } from './router';
 import { SettingsProvider } from './settings';
 import './site.css';
@@ -12,7 +12,7 @@ import './styles/charts.css';
 import './styles/chrome.css';
 import './styles/code.css';
 
-const Root = () => <App route={useRoute(preparePage)} />;
+const Root = () => <App route={useRoute(preparePage, titleFor)} />;
 
 const mount = () =>
   createRoot(document.getElementById('root')!).render(
