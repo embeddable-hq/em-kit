@@ -2,12 +2,12 @@ import { type ReactElement, type ReactNode, Suspense, useState } from 'react';
 import { type Chunk, chunk, useChunk, useChunkWhenReady } from './chunks';
 import { contentTarget } from './components/DocsLayout';
 import { Layout } from './components/Layout';
+import { getVariant } from './catalog/registry';
 import { BRAND } from './config';
 import { getGuide } from './content/guides';
 import { getEntryBySlug } from './content/routes';
 import type { ExampleId } from './pages/Examples';
 import { fullMarkdown, guideChartDemos, guideChunks, themeTokens } from './pages/guideChunks';
-import { useDocumentTitle } from './router';
 
 // What every page loads is the app's frame: the header, the sidebar, search,
 // the routes and the visitor's settings. Everything else is a chunk (see
@@ -26,6 +26,8 @@ type LazyPage<P> = ((props: P) => ReactElement) & {
   chunk: Chunk<PageComponent<P>>;
   /** The page draws charts: it renders inside the charts' theme, which loads with it. */
   charts: boolean;
+  /** The page's title, as its entry in content/pages.ts has it. */
+  title: (props: P) => string;
   /** More chunks, depending on the props: `now` before the page renders, `later` alongside it. */
   extras?: (props: P) => { now: Chunk<unknown>[]; later: Chunk<unknown>[] };
 };
@@ -43,19 +45,31 @@ const lazyPage = <P extends object>(
   return Object.assign(Page, { chunk: pageChunk, ...options });
 };
 
-const Landing = lazyPage('pages/Landing.tsx', () => import('./pages/Landing').then((m) => m.Landing), { charts: true });
+const Landing = lazyPage('pages/Landing.tsx', () => import('./pages/Landing').then((m) => m.Landing), {
+  charts: true,
+  title: () => `${BRAND.name} · React charts for your own data`,
+});
 const DocPage = lazyPage('pages/DocPage.tsx', () => import('./pages/DocPage').then((m) => m.DocPage), {
   charts: false,
+  title: ({ guide }) => guide.title,
   extras: ({ guide }) => guideChunks(guide),
 });
 const ComponentsIndex = lazyPage('pages/ComponentsIndex.tsx', () => import('./pages/ComponentsIndex').then((m) => m.ComponentsIndex), {
   charts: true,
+  title: () => 'Components',
 });
 const ComponentDocPage = lazyPage('pages/ComponentDocPage.tsx', () => import('./pages/ComponentDocPage').then((m) => m.ComponentDocPage), {
   charts: true,
+  title: ({ entry }) => entry.name,
 });
-const ChartPage = lazyPage('pages/ChartPage.tsx', () => import('./pages/ChartPage').then((m) => m.ChartPage), { charts: true });
-const Examples = lazyPage('pages/Examples.tsx', () => import('./pages/Examples').then((m) => m.Examples), { charts: true });
+const ChartPage = lazyPage('pages/ChartPage.tsx', () => import('./pages/ChartPage').then((m) => m.ChartPage), {
+  charts: true,
+  title: ({ entry, variantId }) => `${getVariant(entry, variantId)?.name ?? entry.name} playground`,
+});
+const Examples = lazyPage('pages/Examples.tsx', () => import('./pages/Examples').then((m) => m.Examples), {
+  charts: true,
+  title: ({ example }) => (example === 'dashboard' ? 'Dashboard example' : 'AI chat example'),
+});
 
 const lazyPages: LazyPage<never>[] = [Landing, DocPage, ComponentsIndex, ComponentDocPage, ChartPage, Examples];
 
@@ -100,7 +114,6 @@ const exampleIds: Record<ExampleId, true> = { dashboard: true, 'ai-chat': true }
 const isExampleId = (id: string | undefined): id is ExampleId => id !== undefined && Object.hasOwn(exampleIds, id);
 
 const NotFound = () => {
-  useDocumentTitle('Page not found', BRAND.name);
   return (
     <div className="container page" {...contentTarget}>
       <h1>Page not found</h1>
@@ -138,6 +151,17 @@ export const pageFor = (route: string): ReactElement => {
 };
 
 const lazyPageOf = (element: ReactElement) => lazyPages.find((page) => page === (element.type as unknown));
+
+/**
+ * A route's document title, the one headFor() (a chunk) writes into its HTML.
+ * The router sets it with the URL, before the page has rendered: Amplitude
+ * reads the title a tick after the URL changes.
+ */
+export const titleFor = (route: string) => {
+  const element = pageFor(route);
+  const title = lazyPageOf(element)?.title(element.props as never) ?? 'Page not found';
+  return title.includes(BRAND.name) ? title : `${title} · ${BRAND.name}`;
+};
 
 // The chunks a route's page needs: `now` before it renders, `later` alongside.
 const chunksFor = (route: string): { now: Chunk<unknown>[]; later: Chunk<unknown>[] } => {
@@ -220,7 +244,6 @@ export const App = ({ route }: { route: string }) => {
           {lazyPageOf(page)?.charts ? <ChartsLayer>{page}</ChartsLayer> : page}
         </Suspense>
       </Layout>
-      {/* After the page's own effects (useDocumentTitle), with the same title. */}
       {moved && <RouteHead route={route} />}
     </>
   );

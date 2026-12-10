@@ -14,7 +14,6 @@ import { COPY_PAGE_LABEL, CopyButton } from '../components/CopyButton';
 import { installCommand } from '../components/InstallCommand';
 import { DocsLayout, TocItem } from '../components/DocsLayout';
 import { ChartContextBar } from '../components/Switchers';
-import { BRAND } from '../config';
 import {
   clickPayloadNote,
   codeSettings,
@@ -46,7 +45,6 @@ import {
 import { RevenueByRegion } from '../examples/PivotSubRows';
 import { typeDefinitions } from '../generated/props';
 import { playgroundPath } from '../content/routes';
-import { useDocumentTitle } from '../router';
 import { useCanvas, useSiteSettings } from '../state';
 
 // Every component page is the same five blocks in the same order: header,
@@ -251,7 +249,7 @@ const TypesTable = ({ entry }: { entry: ChartEntry }) => {
 // setup in full, so it stands on its own (site/STANDARDS.md, settled conflicts).
 const UsageSetup = ({ entry }: { entry: ChartEntry }) => (
   <p className="usage-setup">
-    Install with <code>{installCommand('npm')}</code>.{' '}
+    Install with <code data-package-manager="npm">{installCommand('npm')}</code>.{' '}
     <InlineCode>{entry.group === 'Controls' ? CONTROL_SETUP_LINE : USAGE_SETUP_LINE}</InlineCode>{' '}
     <a href={USAGE_SETUP_PATH}>Quick start</a>.
   </p>
@@ -365,7 +363,6 @@ const FieldOptions = ({ entry }: { entry: ChartEntry }) => {
 };
 
 export const ComponentDocPage = ({ entry, route }: { entry: ChartEntry; route: string }) => {
-  useDocumentTitle(entry.name, BRAND.name);
   const [usage, ...examples] = componentExamples(entry) as [ComponentExample, ...ComponentExample[]];
   const usageCode = useExampleCode(entry, usage);
   const notes = notesOf(entry);

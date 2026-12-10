@@ -5,9 +5,8 @@ import { SpecPlayground } from '../components/SpecPlayground';
 import { Breadcrumb, contentTarget } from '../components/DocsLayout';
 import { ChartContextBar } from '../components/Switchers';
 import { datasets } from '../catalog/datasets';
-import { BRAND } from '../config';
 import { dashboardSource } from '../content/exampleSources';
-import { href, useDocumentTitle } from '../router';
+import { href } from '../router';
 import { useCanvas, useSiteSettings } from '../state';
 
 const examples = [
@@ -139,7 +138,6 @@ const ChatExample = () => (
 );
 
 export const Examples = ({ example }: { example: ExampleId }) => {
-  useDocumentTitle(example === 'dashboard' ? 'Dashboard example' : 'AI chat example', BRAND.name);
   return (
     <div className="page" {...contentTarget}>
       <div className="container page__head">

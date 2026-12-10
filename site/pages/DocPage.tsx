@@ -9,7 +9,6 @@ import { InstallCommand } from '../components/InstallCommand';
 import { BRAND } from '../config';
 import { aiSchemaJson, comparisonRows, Guide, GuideBlock, guideMarkdown, headingId, LiveBlockId, markdownAnchor, providerNote, tokenTable } from '../content/guides';
 import { themeTokenRows, ThemeTokenKind } from '../content/reference';
-import { useDocumentTitle } from '../router';
 import { useCanvas } from '../settings';
 import { ChartBlockId, fullMarkdown, guideChartDemos, isChartBlock, themeTokens } from './guideChunks';
 import { lightMarkdown } from './guideMarkdown';
@@ -203,7 +202,6 @@ const Block = ({ block }: { block: GuideBlock }) => {
 };
 
 export const DocPage = ({ guide, route }: { guide: Guide; route: string }) => {
-  useDocumentTitle(guide.title, BRAND.name);
   const toc: TocItem[] = guide.blocks
     .filter((b): b is { h2: string; id?: string } => 'h2' in b)
     .map((b) => ({ id: markdownAnchor(b.h2), title: b.h2 }));

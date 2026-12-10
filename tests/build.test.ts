@@ -2,10 +2,11 @@ import { BRAND } from '../site/config';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadPage, pageSource } from '../site/App';
+import { loadPage, pageSource, titleFor } from '../site/App';
+import { chartEntries } from '../site/catalog/registry';
 import { applyHead, headFor } from '../site/head';
 import { legacyRedirects, markdownRedirectTarget, sitePages } from '../site/content/pages';
-import { canonicalPath } from '../site/content/routes';
+import { canonicalPath, playgroundPath } from '../site/content/routes';
 import { renderRoute } from '../site/prerender';
 
 // The static build's page HTML: the real content is in the server render and
@@ -25,6 +26,11 @@ describe('prerendered pages', () => {
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/name="description"/g)).toHaveLength(1);
     expect(html).toContain('property="og:url"');
+  });
+
+  it('a navigation sets the title each page’s HTML has', () => {
+    const playgrounds = chartEntries.flatMap((e) => [undefined, ...(e.variants ?? []).map((v) => v.id)].map((v) => playgroundPath(e.id, v)));
+    for (const path of [...sitePages().map((p) => p.path), ...playgrounds, '/nowhere']) expect(titleFor(path), path).toBe(headFor(path).title);
   });
 
   it.each(['/', '/docs/quick-start'])('%s has every package manager’s install command in the HTML', (path) => {

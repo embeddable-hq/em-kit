@@ -77,14 +77,20 @@ export type PrepareRoute = (route: string) => Promise<unknown> | undefined;
  * The current route. With `prepare`, a navigation shows the new route once
  * its page is ready: until then the current page stays on screen, so there is
  * no blank or loading state in between. Links are also prepared on hover,
- * focus and touch, so the click usually finds the page already there.
+ * focus and touch, so the click usually finds the page already there. The
+ * document's title is `title`'s for the URL, from the moment the URL changes.
  */
-export const useRoute = (prepare?: PrepareRoute) => {
+export const useRoute = (prepare?: PrepareRoute, title?: (route: string) => string) => {
   const [route, setRoute] = useState(initialRoute);
 
   useEffect(() => {
+    const setTitle = () => {
+      if (title) document.title = title(currentPath());
+    };
+    setTitle();
     const onChange = () => {
       const next = currentPath();
+      setTitle();
       const pending = prepare?.(next);
       if (!pending) return setRoute(next);
       pending.then(
@@ -99,21 +105,22 @@ export const useRoute = (prepare?: PrepareRoute) => {
       const raw = routeHref(event);
       if (raw) prepare?.(normalise(new URL(raw, window.location.origin).pathname))?.catch(() => undefined);
     };
-    window.addEventListener('popstate', onChange);
+    // Capturing, so the title is set before any other popstate listener reads it.
+    window.addEventListener('popstate', onChange, true);
     window.addEventListener(ROUTE_EVENT, onChange);
     document.addEventListener('click', interceptLinks);
     document.addEventListener('pointerover', onIntent, { passive: true });
     document.addEventListener('focusin', onIntent);
     document.addEventListener('touchstart', onIntent, { passive: true });
     return () => {
-      window.removeEventListener('popstate', onChange);
+      window.removeEventListener('popstate', onChange, true);
       window.removeEventListener(ROUTE_EVENT, onChange);
       document.removeEventListener('click', interceptLinks);
       document.removeEventListener('pointerover', onIntent);
       document.removeEventListener('focusin', onIntent);
       document.removeEventListener('touchstart', onIntent);
     };
-  }, [prepare]);
+  }, [prepare, title]);
 
   // After a page change, land on the linked section, or the top.
   useEffect(() => {
@@ -125,12 +132,3 @@ export const useRoute = (prepare?: PrepareRoute) => {
 };
 
 export const href = (path: string) => path;
-
-// The landing page title: the site name and what it is, as in index.html.
-const landingTitle = (siteName: string) => `${siteName} · React charts for your own data`;
-
-export const useDocumentTitle = (title: string | undefined, siteName: string) => {
-  useEffect(() => {
-    document.title = title ? `${title} · ${siteName}` : landingTitle(siteName);
-  }, [title, siteName]);
-};
